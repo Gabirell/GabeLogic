@@ -1,0 +1,16 @@
+[package]
+name = "check-luau"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Build once with each VM and compare:  --features luau  /  --features lua54
+[features]
+default = []
+luau = ["mlua/luau"]
+lua54 = ["mlua/lua54"]
+
+[dependencies]
+mlua = { version = "0.12.3", features = ["vendored"] }
+
+[workspace]

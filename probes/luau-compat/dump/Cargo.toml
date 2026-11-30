@@ -1,0 +1,11 @@
+[package]
+name = "dump-engine-lua"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Reads Gabe Engine (read only) and writes every piece of Lua it makes to ../out/.
+[dependencies]
+gabe-core = { path = "../../../../GabEngine/crates/gabe-core" }
+
+[workspace]
