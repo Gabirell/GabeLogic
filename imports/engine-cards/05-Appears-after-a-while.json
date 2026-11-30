@@ -1,0 +1,77 @@
+{
+  "graph": {
+    "links": [
+      {
+        "from": 1,
+        "input": "run",
+        "output": "then",
+        "to": 2
+      },
+      {
+        "from": 2,
+        "input": "run",
+        "output": "then",
+        "to": 3
+      },
+      {
+        "from": 3,
+        "input": "run",
+        "output": "then",
+        "to": 4
+      }
+    ],
+    "next_id": 4,
+    "nodes": [
+      {
+        "id": 1,
+        "kind": "on_start",
+        "pos": [
+          0.0,
+          0.0
+        ],
+        "values": {}
+      },
+      {
+        "id": 2,
+        "kind": "show_thing",
+        "pos": [
+          250.0,
+          0.0
+        ],
+        "values": {
+          "thing": "#1",
+          "visible": "false"
+        }
+      },
+      {
+        "id": 3,
+        "kind": "wait",
+        "pos": [
+          500.0,
+          0.0
+        ],
+        "values": {
+          "seconds": "3"
+        }
+      },
+      {
+        "id": 4,
+        "kind": "show_thing",
+        "pos": [
+          750.0,
+          0.0
+        ],
+        "values": {
+          "thing": "#1",
+          "visible": "true"
+        }
+      }
+    ]
+  },
+  "group": "World",
+  "help": "Hidden at the start; shows after a few seconds.",
+  "owner": 1,
+  "target": 3,
+  "title": "Appears after a while",
+  "who": 2
+}

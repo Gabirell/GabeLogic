@@ -1,0 +1,113 @@
+{
+  "graph": {
+    "links": [
+      {
+        "from": 1,
+        "input": "run",
+        "output": "then",
+        "to": 2
+      },
+      {
+        "from": 3,
+        "input": "condition",
+        "output": "value",
+        "to": 2
+      },
+      {
+        "from": 4,
+        "input": "a",
+        "output": "value",
+        "to": 3
+      },
+      {
+        "from": 2,
+        "input": "run",
+        "output": "yes",
+        "to": 5
+      },
+      {
+        "from": 5,
+        "input": "run",
+        "output": "then",
+        "to": 6
+      }
+    ],
+    "next_id": 6,
+    "nodes": [
+      {
+        "id": 1,
+        "kind": "key_pressed",
+        "pos": [
+          0.0,
+          0.0
+        ],
+        "values": {
+          "key": "E"
+        }
+      },
+      {
+        "id": 2,
+        "kind": "if",
+        "pos": [
+          250.0,
+          0.0
+        ],
+        "values": {
+          "condition": "true"
+        }
+      },
+      {
+        "id": 3,
+        "kind": "less",
+        "pos": [
+          0.0,
+          110.0
+        ],
+        "values": {
+          "a": "0",
+          "b": "2"
+        }
+      },
+      {
+        "id": 4,
+        "kind": "distance",
+        "pos": [
+          -250.0,
+          110.0
+        ],
+        "values": {
+          "thing": "#2"
+        }
+      },
+      {
+        "id": 5,
+        "kind": "face",
+        "pos": [
+          500.0,
+          0.0
+        ],
+        "values": {
+          "thing": "#2"
+        }
+      },
+      {
+        "id": 6,
+        "kind": "play",
+        "pos": [
+          750.0,
+          0.0
+        ],
+        "values": {
+          "loop": "false",
+          "movement": "Wave"
+        }
+      }
+    ]
+  },
+  "group": "Characters",
+  "help": "The player presses E near it: it turns to them and waves.",
+  "owner": 1,
+  "target": 3,
+  "title": "Greets on a key",
+  "who": 2
+}

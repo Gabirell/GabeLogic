@@ -1,0 +1,109 @@
+{
+  "graph": {
+    "links": [
+      {
+        "from": 1,
+        "input": "run",
+        "output": "then",
+        "to": 2
+      },
+      {
+        "from": 4,
+        "input": "b",
+        "output": "value",
+        "to": 3
+      },
+      {
+        "from": 3,
+        "input": "condition",
+        "output": "value",
+        "to": 2
+      },
+      {
+        "from": 2,
+        "input": "run",
+        "output": "yes",
+        "to": 5
+      },
+      {
+        "from": 2,
+        "input": "run",
+        "output": "no",
+        "to": 6
+      }
+    ],
+    "next_id": 6,
+    "nodes": [
+      {
+        "id": 1,
+        "kind": "every_frame",
+        "pos": [
+          0.0,
+          0.0
+        ],
+        "values": {}
+      },
+      {
+        "id": 2,
+        "kind": "if",
+        "pos": [
+          250.0,
+          0.0
+        ],
+        "values": {
+          "condition": "true"
+        }
+      },
+      {
+        "id": 3,
+        "kind": "less",
+        "pos": [
+          0.0,
+          110.0
+        ],
+        "values": {
+          "a": "2",
+          "b": "0"
+        }
+      },
+      {
+        "id": 4,
+        "kind": "distance",
+        "pos": [
+          -250.0,
+          110.0
+        ],
+        "values": {
+          "thing": "#2"
+        }
+      },
+      {
+        "id": 5,
+        "kind": "walk_to",
+        "pos": [
+          500.0,
+          0.0
+        ],
+        "values": {
+          "speed": "1.5",
+          "thing": "#2"
+        }
+      },
+      {
+        "id": 6,
+        "kind": "stop_walking",
+        "pos": [
+          500.0,
+          110.0
+        ],
+        "values": {}
+      }
+    ]
+  },
+  "group": "Characters",
+  "help": "Walks after the player wherever they go.",
+  "owner": 1,
+  "target": 3,
+  "title": "Follows you",
+  "who": 2
+}

@@ -1,0 +1,62 @@
+{
+  "graph": {
+    "links": [
+      {
+        "from": 1,
+        "input": "run",
+        "output": "hit",
+        "to": 2
+      },
+      {
+        "from": 3,
+        "input": "part",
+        "output": "value",
+        "to": 2
+      }
+    ],
+    "next_id": 3,
+    "nodes": [
+      {
+        "id": 1,
+        "kind": "is_hit",
+        "pos": [
+          0.0,
+          0.0
+        ],
+        "values": {
+          "part": "",
+          "speed": "2"
+        }
+      },
+      {
+        "id": 2,
+        "kind": "go_limp",
+        "pos": [
+          250.0,
+          0.0
+        ],
+        "values": {
+          "part": "right leg",
+          "push": "20",
+          "seconds": "0.3",
+          "thing": "self"
+        }
+      },
+      {
+        "id": 3,
+        "kind": "part_hit",
+        "pos": [
+          0.0,
+          110.0
+        ],
+        "values": {}
+      }
+    ]
+  },
+  "group": "Characters",
+  "help": "Hit in a leg or arm: that limb goes limp a moment, then back.",
+  "owner": 1,
+  "target": 3,
+  "title": "Limps when hit",
+  "who": 2
+}

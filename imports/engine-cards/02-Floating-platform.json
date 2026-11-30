@@ -1,0 +1,86 @@
+{
+  "graph": {
+    "links": [
+      {
+        "from": 1,
+        "input": "run",
+        "output": "then",
+        "to": 2
+      },
+      {
+        "from": 2,
+        "input": "run",
+        "output": "then",
+        "to": 3
+      },
+      {
+        "from": 3,
+        "input": "run",
+        "output": "then",
+        "to": 4
+      }
+    ],
+    "next_id": 4,
+    "nodes": [
+      {
+        "id": 1,
+        "kind": "every_seconds",
+        "pos": [
+          0.0,
+          0.0
+        ],
+        "values": {
+          "now": "true",
+          "seconds": "6"
+        }
+      },
+      {
+        "id": 2,
+        "kind": "move_thing_over",
+        "pos": [
+          250.0,
+          0.0
+        ],
+        "values": {
+          "seconds": "2",
+          "thing": "#1",
+          "x": "0",
+          "y": "2",
+          "z": "0"
+        }
+      },
+      {
+        "id": 3,
+        "kind": "wait",
+        "pos": [
+          500.0,
+          0.0
+        ],
+        "values": {
+          "seconds": "3"
+        }
+      },
+      {
+        "id": 4,
+        "kind": "move_thing_over",
+        "pos": [
+          750.0,
+          0.0
+        ],
+        "values": {
+          "seconds": "2",
+          "thing": "#1",
+          "x": "0",
+          "y": "-2",
+          "z": "0"
+        }
+      }
+    ]
+  },
+  "group": "World",
+  "help": "Goes up and down again and again, from the start.",
+  "owner": 1,
+  "target": 3,
+  "title": "Floating platform",
+  "who": 2
+}

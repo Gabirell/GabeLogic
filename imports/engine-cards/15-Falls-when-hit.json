@@ -1,0 +1,46 @@
+{
+  "graph": {
+    "links": [
+      {
+        "from": 1,
+        "input": "run",
+        "output": "hit",
+        "to": 2
+      }
+    ],
+    "next_id": 2,
+    "nodes": [
+      {
+        "id": 1,
+        "kind": "is_hit",
+        "pos": [
+          0.0,
+          0.0
+        ],
+        "values": {
+          "part": "leg",
+          "speed": "2"
+        }
+      },
+      {
+        "id": 2,
+        "kind": "fall_down",
+        "pos": [
+          250.0,
+          0.0
+        ],
+        "values": {
+          "push": "40",
+          "seconds": "2",
+          "thing": "self"
+        }
+      }
+    ]
+  },
+  "group": "Characters",
+  "help": "Hit in the leg hard enough: falls as a ragdoll, lies 2 s, gets up.",
+  "owner": 1,
+  "target": 3,
+  "title": "Falls when hit",
+  "who": 2
+}

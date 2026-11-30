@@ -1,0 +1,13 @@
+[package]
+name = "engine-export"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Reads Gabe Engine (read only, ../GabEngine next to this repo) and writes
+# its built-in boxes and Library cards in GabeLogic's formats.
+[dependencies]
+gabe-core = { path = "../../../GabEngine/crates/gabe-core" }
+serde_json = "1"
+
+[workspace]

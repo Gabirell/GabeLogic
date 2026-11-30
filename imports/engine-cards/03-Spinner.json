@@ -1,0 +1,46 @@
+{
+  "graph": {
+    "links": [
+      {
+        "from": 1,
+        "input": "run",
+        "output": "then",
+        "to": 2
+      }
+    ],
+    "next_id": 2,
+    "nodes": [
+      {
+        "id": 1,
+        "kind": "every_seconds",
+        "pos": [
+          0.0,
+          0.0
+        ],
+        "values": {
+          "now": "true",
+          "seconds": "3"
+        }
+      },
+      {
+        "id": 2,
+        "kind": "turn_thing_over",
+        "pos": [
+          250.0,
+          0.0
+        ],
+        "values": {
+          "degrees": "360",
+          "seconds": "3",
+          "thing": "#1"
+        }
+      }
+    ]
+  },
+  "group": "World",
+  "help": "Turns round and round (a fan, a coin, a hazard).",
+  "owner": 1,
+  "target": 3,
+  "title": "Spinner",
+  "who": 2
+}

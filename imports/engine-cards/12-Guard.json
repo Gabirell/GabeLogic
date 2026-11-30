@@ -1,0 +1,143 @@
+{
+  "graph": {
+    "links": [
+      {
+        "from": 1,
+        "input": "run",
+        "output": "then",
+        "to": 2
+      },
+      {
+        "from": 3,
+        "input": "condition",
+        "output": "value",
+        "to": 2
+      },
+      {
+        "from": 2,
+        "input": "run",
+        "output": "yes",
+        "to": 4
+      },
+      {
+        "from": 2,
+        "input": "run",
+        "output": "no",
+        "to": 5
+      },
+      {
+        "from": 6,
+        "input": "run",
+        "output": "seen",
+        "to": 7
+      },
+      {
+        "from": 7,
+        "input": "run",
+        "output": "then",
+        "to": 8
+      }
+    ],
+    "next_id": 8,
+    "nodes": [
+      {
+        "id": 1,
+        "kind": "every_frame",
+        "pos": [
+          0.0,
+          0.0
+        ],
+        "values": {}
+      },
+      {
+        "id": 2,
+        "kind": "if",
+        "pos": [
+          250.0,
+          0.0
+        ],
+        "values": {
+          "condition": "true"
+        }
+      },
+      {
+        "id": 3,
+        "kind": "can_see",
+        "pos": [
+          0.0,
+          110.0
+        ],
+        "values": {
+          "angle": "120",
+          "range": "10",
+          "thing": "#2"
+        }
+      },
+      {
+        "id": 4,
+        "kind": "walk_to",
+        "pos": [
+          500.0,
+          0.0
+        ],
+        "values": {
+          "speed": "2.5",
+          "thing": "#2"
+        }
+      },
+      {
+        "id": 5,
+        "kind": "stop_walking",
+        "pos": [
+          500.0,
+          110.0
+        ],
+        "values": {}
+      },
+      {
+        "id": 6,
+        "kind": "sees",
+        "pos": [
+          0.0,
+          220.0
+        ],
+        "values": {
+          "angle": "120",
+          "range": "10",
+          "thing": "#2"
+        }
+      },
+      {
+        "id": 7,
+        "kind": "show_text",
+        "pos": [
+          250.0,
+          220.0
+        ],
+        "values": {
+          "seconds": "2",
+          "text": "Hey! Stop!",
+          "where": "bottom"
+        }
+      },
+      {
+        "id": 8,
+        "kind": "play_sound",
+        "pos": [
+          500.0,
+          220.0
+        ],
+        "values": {
+          "sound": "beep",
+          "volume": "1"
+        }
+      }
+    ]
+  },
+  "group": "Characters",
+  "help": "Sees the player, shouts and chases them; loses them, stops.",
+  "owner": 1,
+  "target": 3,
+  "title": "Guard",
+  "who": 2
+}

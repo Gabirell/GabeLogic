@@ -1,0 +1,154 @@
+//! Patch → Luau → patch gives the same patch, for every card exported from
+//! Gabe Engine and for hand edits to the code.
+
+use std::collections::BTreeSet;
+use std::path::Path;
+
+use gabe_patch::{engine, luau_in, luau_out, Library, Patch};
+
+fn lib() -> Library {
+    let l = Library::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../boxes"));
+    assert!(l.problems.is_empty(), "{:?}", l.problems);
+    l
+}
+
+fn cards() -> Vec<(String, String)> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../imports/engine-cards");
+    let mut v: Vec<_> = std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()).collect();
+    v.sort();
+    v.into_iter().map(|p| (p.file_name().unwrap().to_string_lossy().to_string(), std::fs::read_to_string(p).unwrap())).collect()
+}
+
+/// What matters in a patch: boxes (kind, values, looks), wires, places.
+fn shape(p: &Patch) -> (BTreeSet<String>, BTreeSet<String>) {
+    let nodes = p.nodes.iter().map(|n| format!("{} {} {:?} {:?} {:?} {:?} {:?}", n.id, n.kind, n.values, n.pos, n.title, n.icon, n.note)).collect();
+    let wires = p.wires.iter().map(|w| format!("{}.{}->{}.{}", w.from, w.output, w.to, w.input)).collect();
+    (nodes, wires)
+}
+
+/// Values of inputs that are wired do not matter (they are not used).
+fn used_values(p: &Patch, lib: &Library) -> Patch {
+    let mut q = p.clone();
+    for n in &mut q.nodes {
+        let id = n.id;
+        n.values.retain(|k, _| p.wire_into(id, k).is_none());
+        if let Some(d) = lib.get(&n.kind) {
+            n.values.retain(|k, _| d.input(k).is_some());
+        }
+    }
+    q
+}
+
+#[test]
+fn all_engine_cards_round_trip() {
+    let lib = lib();
+    let cs = cards();
+    assert_eq!(cs.len(), 18);
+    for (file, json) in cs {
+        let (patch, stage, _) = engine::import_card(&json).unwrap();
+        let names = |id: u64| stage.name_of(id);
+        let text = luau_out::compile(&patch, &lib, &names).unwrap_or_else(|e| panic!("{file}: {e}"));
+        let r = luau_in::read(&text, &lib, &names, Some(&patch)).unwrap_or_else(|e| panic!("{file}: {e}"));
+        assert!(r.notes.is_empty(), "{file}: {:?}\n{text}", r.notes);
+        assert!(r.exact, "{file} not exact:\n{text}\n---\n{}", luau_out::compile(&r.patch, &lib, &names).unwrap());
+        assert_eq!(shape(&used_values(&r.patch, &lib)), shape(&used_values(&patch, &lib)), "{file}:\n{text}");
+        // And without the patch before (a file opened cold).
+        let cold = luau_in::read(&text, &lib, &names, None).unwrap();
+        assert!(cold.exact, "{file} cold not exact");
+    }
+}
+
+fn door() -> (Patch, gabe_patch::Stage) {
+    let json = cards().into_iter().find(|(f, _)| f.contains("Door")).unwrap().1;
+    let (p, s, _) = engine::import_card(&json).unwrap();
+    (p, s)
+}
+
+#[test]
+fn editing_a_number_in_the_code_changes_the_box() {
+    let lib = lib();
+    let (p, s) = door();
+    let names = |id: u64| s.name_of(id);
+    let text = luau_out::compile(&p, &lib, &names).unwrap();
+    assert!(text.contains("<= 2"), "{text}");
+    let edited = text.replace("<= 2", "<= 3.5");
+    let r = luau_in::read(&edited, &lib, &names, Some(&p)).unwrap();
+    assert!(r.exact && r.notes.is_empty(), "{:?}", r.notes);
+    let near = r.patch.nodes.iter().find(|n| n.kind == "gets_near").unwrap();
+    assert_eq!(near.values["distance"], "3.5");
+}
+
+#[test]
+fn renaming_a_box_in_the_code_and_back() {
+    let lib = lib();
+    let (mut p, s) = door();
+    let names = |id: u64| s.name_of(id);
+    let id = p.nodes.iter().find(|n| n.kind == "gets_near").unwrap().id;
+    p.node_mut(id).unwrap().title = Some("Player at the door".into());
+    p.node_mut(id).unwrap().icon = Some("🚪".into());
+    p.node_mut(id).unwrap().note = Some("opens both ways".into());
+    let text = luau_out::compile(&p, &lib, &names).unwrap();
+    assert!(text.contains(&format!("-- Player at the door [{id}]")), "{text}");
+    let r = luau_in::read(&text, &lib, &names, Some(&p)).unwrap();
+    let n = r.patch.node(id).unwrap();
+    assert_eq!(n.kind, "gets_near");
+    assert_eq!(n.title.as_deref(), Some("Player at the door"));
+    assert_eq!(n.icon.as_deref(), Some("🚪"));
+    assert_eq!(n.note.as_deref(), Some("opens both ways"));
+    // Renamed in the text.
+    let r2 = luau_in::read(&text.replace("Player at the door", "Close enough"), &lib, &names, Some(&r.patch)).unwrap();
+    assert_eq!(r2.patch.node(id).unwrap().title.as_deref(), Some("Close enough"));
+}
+
+#[test]
+fn code_written_by_hand_is_kept_as_a_code_box() {
+    let lib = lib();
+    let (p, s) = door();
+    let names = |id: u64| s.name_of(id);
+    let text = luau_out::compile(&p, &lib, &names).unwrap();
+    // Typed after the door sound, inside the chain.
+    assert!(text.contains("gabe.sound(\"door\", 1)\n"), "{text}");
+    let edited = text.replacen("gabe.sound(\"door\", 1)\n", "gabe.sound(\"door\", 1)\nif gabe.key(\"Q\") then\n    gabe.log(\"quit\")\nend\n", 1);
+    let r = luau_in::read(&edited, &lib, &names, Some(&p)).unwrap();
+    let code: Vec<_> = r.patch.nodes.iter().filter(|n| n.kind == "lua").collect();
+    assert_eq!(code.len(), 1, "{:?}\n{edited}", r.patch.nodes);
+    assert!(code[0].values["code"].contains("gabe.log(\"quit\")"));
+    assert!(!code[0].values["code"].contains("gabe.sound"), "only the new lines: {:?}", code[0].values);
+    // The door's own boxes are all still boxes.
+    for k in ["gets_near", "turn_thing_over", "play_sound"] {
+        assert!(r.patch.nodes.iter().any(|n| n.kind == k), "{k} lost");
+    }
+    // It reads back again unchanged.
+    let again = luau_out::compile(&r.patch, &lib, &names).unwrap();
+    let r2 = luau_in::read(&again, &lib, &names, Some(&r.patch)).unwrap();
+    assert!(r2.exact, "{again}");
+    assert_eq!(shape(&r2.patch), shape(&r.patch));
+}
+
+#[test]
+fn plain_luau_with_no_markers_reads_into_boxes() {
+    let lib = lib();
+    let s = gabe_patch::Stage::default();
+    let names = |id: u64| s.name_of(id);
+    let text = "function update(self, dt)\n    self.yaw = self.yaw + 90 * dt\nend\n";
+    let r = luau_in::read(text, &lib, &names, None).unwrap();
+    let kinds: BTreeSet<_> = r.patch.nodes.iter().map(|n| n.kind.as_str()).collect();
+    assert_eq!(kinds, ["every_frame", "lua"].into_iter().collect());
+    let out = luau_out::compile(&r.patch, &lib, &names).unwrap();
+    assert!(out.contains("self.yaw = self.yaw + 90 * dt"), "{out}");
+}
+
+#[test]
+fn deleting_a_box_in_the_code_deletes_it() {
+    let lib = lib();
+    let (p, s) = door();
+    let names = |id: u64| s.name_of(id);
+    let text = luau_out::compile(&p, &lib, &names).unwrap();
+    // Take out the "close" action: its marker and its line.
+    let lines: Vec<&str> = text.lines().collect();
+    let away = lines.iter().position(|l| l.trim() == "elseif self._n1 and not n1 then").expect(&text);
+    let mut kept: Vec<&str> = lines.clone();
+    kept.drain(away + 1..away + 3);
+    let r = luau_in::read(&kept.join("\n"), &lib, &names, Some(&p)).unwrap();
+    assert_eq!(r.patch.nodes.len(), p.nodes.len() - 1, "{}", kept.join("\n"));
+}

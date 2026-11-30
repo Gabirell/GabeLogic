@@ -1,0 +1,11 @@
+[package]
+name = "gabe-patch"
+description = "GabeLogic patches: boxes, typed ports and wires; patch to readable Luau and Luau back to a patch"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+mlua.workspace = true

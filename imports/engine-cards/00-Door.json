@@ -1,0 +1,83 @@
+{
+  "graph": {
+    "links": [
+      {
+        "from": 1,
+        "input": "run",
+        "output": "near",
+        "to": 2
+      },
+      {
+        "from": 1,
+        "input": "run",
+        "output": "away",
+        "to": 3
+      },
+      {
+        "from": 1,
+        "input": "run",
+        "output": "near",
+        "to": 4
+      }
+    ],
+    "next_id": 4,
+    "nodes": [
+      {
+        "id": 1,
+        "kind": "gets_near",
+        "pos": [
+          0.0,
+          0.0
+        ],
+        "values": {
+          "distance": "2",
+          "thing": "#2"
+        }
+      },
+      {
+        "id": 2,
+        "kind": "turn_thing_over",
+        "pos": [
+          250.0,
+          0.0
+        ],
+        "values": {
+          "degrees": "90",
+          "seconds": "0.8",
+          "thing": "#1"
+        }
+      },
+      {
+        "id": 3,
+        "kind": "turn_thing_over",
+        "pos": [
+          250.0,
+          110.0
+        ],
+        "values": {
+          "degrees": "-90",
+          "seconds": "0.8",
+          "thing": "#1"
+        }
+      },
+      {
+        "id": 4,
+        "kind": "play_sound",
+        "pos": [
+          250.0,
+          220.0
+        ],
+        "values": {
+          "sound": "door",
+          "volume": "1"
+        }
+      }
+    ]
+  },
+  "group": "World",
+  "help": "Swings open when the player comes near, and shut when they go.",
+  "owner": 1,
+  "target": 3,
+  "title": "Door",
+  "who": 2
+}

@@ -1,0 +1,64 @@
+{
+  "graph": {
+    "links": [
+      {
+        "from": 1,
+        "input": "run",
+        "output": "near",
+        "to": 2
+      },
+      {
+        "from": 1,
+        "input": "run",
+        "output": "near",
+        "to": 3
+      }
+    ],
+    "next_id": 3,
+    "nodes": [
+      {
+        "id": 1,
+        "kind": "gets_near",
+        "pos": [
+          0.0,
+          0.0
+        ],
+        "values": {
+          "distance": "1",
+          "thing": "#2"
+        }
+      },
+      {
+        "id": 2,
+        "kind": "show_text",
+        "pos": [
+          250.0,
+          0.0
+        ],
+        "values": {
+          "seconds": "0",
+          "text": "You win!",
+          "where": "middle"
+        }
+      },
+      {
+        "id": 3,
+        "kind": "play_sound",
+        "pos": [
+          250.0,
+          110.0
+        ],
+        "values": {
+          "sound": "win",
+          "volume": "1"
+        }
+      }
+    ]
+  },
+  "group": "Pick-ups and rules",
+  "help": "Reached: \"You win!\" on screen.",
+  "owner": 1,
+  "target": 3,
+  "title": "Goal",
+  "who": 2
+}
