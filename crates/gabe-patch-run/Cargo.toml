@@ -1,0 +1,10 @@
+[package]
+name = "gabe-patch-run"
+description = "Runs GabeLogic patches live on Luau against a small stage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gabe-patch = { path = "../gabe-patch" }
+mlua.workspace = true

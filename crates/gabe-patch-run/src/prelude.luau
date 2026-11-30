@@ -1,0 +1,293 @@
+-- Gabe Engine's gabe.* API (crates/gabe-core/src/scripting.rs, the prelude it loads),
+-- copied as it is so patches run the same here and in the engine. GabeLogic's own
+-- additions are at the end.
+
+function gabe.key(name) return gabe._keys[name] == true end
+function gabe.time() return gabe._time end
+function gabe.find(name)
+    local e = gabe._entities[name]
+    if e == nil then return nil end
+    return { x = e.x, y = e.y, z = e.z, yaw = e.yaw }
+end
+-- The nearest point of a thing's box to `me` (its middle when
+-- it has no box), and the distance to it.
+local function nearest(me, name)
+    local e = gabe._entities[name]
+    if e == nil then return nil end
+    if e.minx == nil then return e.x, e.y, e.z end
+    local function c(v, a, b) if v < a then return a elseif v > b then return b else return v end end
+    return c(me.x, e.minx, e.maxx), c(me.y, e.miny, e.maxy), c(me.z, e.minz, e.maxz)
+end
+function gabe.distance(me, name)
+    local x, y, z = nearest(me, name)
+    if x == nil then return math.huge end
+    return math.sqrt((x - me.x) ^ 2 + (y - me.y) ^ 2 + (z - me.z) ^ 2)
+end
+function gabe.inside(me, name) return gabe.distance(me, name) < 1e-4 end
+-- Line of sight over the boxes of solid things (walls, crates):
+-- a straight line from the eyes to the middle of the thing.
+local function inbox(e, x, y, z)
+    return x >= e.minx and x <= e.maxx and y >= e.miny and y <= e.maxy and z >= e.minz and z <= e.maxz
+end
+local function crosses(e, x0, y0, z0, dx, dy, dz)
+    local t0, t1 = 0, 1
+    for _, a in ipairs({ { x0, dx, e.minx, e.maxx }, { y0, dy, e.miny, e.maxy }, { z0, dz, e.minz, e.maxz } }) do
+        local o, d, lo, hi = a[1], a[2], a[3], a[4]
+        if math.abs(d) < 1e-9 then
+            if o < lo or o > hi then return false end
+        else
+            local u, v = (lo - o) / d, (hi - o) / d
+            if u > v then u, v = v, u end
+            if u > t0 then t0 = u end
+            if v < t1 then t1 = v end
+            if t0 > t1 then return false end
+        end
+    end
+    return true
+end
+function gabe.sees(me, name, range, angle)
+    local t = gabe._entities[name]
+    if t == nil then return false end
+    local mine = gabe._entities['#' .. tostring(me.id)]
+    local ey = (mine and mine.maxy) and (mine.miny + (mine.maxy - mine.miny) * 0.9) or me.y
+    local ty = t.miny and (t.miny + t.maxy) / 2 or t.y
+    local dx, dy, dz = t.x - me.x, ty - ey, t.z - me.z
+    if math.sqrt(dx * dx + dy * dy + dz * dz) > (range or 10) then return false end
+    local flat = math.sqrt(dx * dx + dz * dz)
+    local half = (angle or 120) / 2
+    if flat > 1e-3 and half < 180 then
+        local fx, fz = math.sin(math.rad(me.yaw or 0)), math.cos(math.rad(me.yaw or 0))
+        if (dx * fx + dz * fz) / flat < math.cos(math.rad(half)) then return false end
+    end
+    for k in pairs(gabe._solid) do
+        local e = gabe._entities[k]
+        -- Not what one stands in or on (the stairs under them).
+        if e and e ~= t and e ~= mine and e.minx and not inbox(e, t.x, ty, t.z) and not inbox(e, me.x, ey, me.z)
+            and crosses(e, me.x, ey, me.z, dx, dy, dz) then
+            return false
+        end
+    end
+    return true
+end
+function gabe.play(me, name, loop) me._play = { name = name, loop = loop == true } end
+function gabe.stop_movement(me) me._play = false end
+function gabe.walk_to(me, name, speed)
+    local e = gabe._entities[name]
+    if e == nil then me.move = nil return false end
+    local dx, dz = e.x - me.x, e.z - me.z
+    local d = math.sqrt(dx * dx + dz * dz)
+    if gabe.distance(me, name) < 0.35 or d < 0.35 then me.move = nil return true end
+    local s = speed or 1.4
+    me.move = { x = dx / d * s, z = dz / d * s }
+    return false
+end
+-- Later: gabe.after(self, seconds, function() ... end).
+-- `update` runs what is due (`gabe.run_timers`, which a Logic
+-- graph with a Wait box calls first thing).
+function gabe.after(me, secs, fn)
+    me._timers = me._timers or {}
+    table.insert(me._timers, { at = gabe._time + (secs or 0), fn = fn })
+end
+function gabe.run_timers(me)
+    local list = me._timers
+    if list ~= nil then
+        me._timers = {}
+        for _, t in ipairs(list) do
+            if gabe._time >= t.at then t.fn() else table.insert(me._timers, t) end
+        end
+    end
+    -- Moves and turns spread over time: this frame's share.
+    local tw = me._tweens
+    if tw ~= nil then
+        me._tweens = {}
+        for _, w in ipairs(tw) do
+            local f = w.secs <= 0 and 1 or math.min(1, (gabe._time - w.start) / w.secs)
+            local step = f - w.done
+            if step > 0 then
+                if w.deg ~= 0 then gabe.turn_by(w.name, w.deg * step) end
+                if w.x ~= 0 or w.y ~= 0 or w.z ~= 0 then gabe.move_by(w.name, w.x * step, w.y * step, w.z * step) end
+                w.done = f
+            end
+            if f < 1 then table.insert(me._tweens, w) end
+        end
+    end
+end
+function gabe.move_over(me, name, x, y, z, secs)
+    me._tweens = me._tweens or {}
+    table.insert(me._tweens, { name = name, x = x or 0, y = y or 0, z = z or 0, deg = 0, secs = secs or 1, start = gabe._time, done = 0 })
+end
+function gabe.turn_over(me, name, deg, secs)
+    me._tweens = me._tweens or {}
+    table.insert(me._tweens, { name = name, x = 0, y = 0, z = 0, deg = deg or 0, secs = secs or 1, start = gabe._time, done = 0 })
+end
+-- Changes to other things, applied by the engine after the call.
+local function cmd(what, name, a, b, c)
+    table.insert(gabe._cmds, { what = what, target = name, a = a, b = b, c = c })
+end
+function gabe.move_by(name, x, y, z) cmd("move_by", name, x or 0, y or 0, z or 0) end
+function gabe.turn_by(name, deg) cmd("turn_by", name, deg or 0) end
+function gabe.set_visible(name, on) cmd("visible", name, on ~= false) end
+function gabe.set_active(name, on) cmd("active", name, on ~= false) end
+-- Logic boxes in play note when they run (the canvas lights them).
+function gabe._ran(me, box) table.insert(gabe._trace, { me and (me._key or me.id) or 0, box }) end
+function gabe.push(name, x, y, z) cmd("push", name, x or 0, y or 0, z or 0) end
+-- Things made while playing: a copy of `what` at `at` (a body
+-- part of it when `part` names one), gone after `life` s (0:
+-- stays). Its name is given back, for a Throw to use.
+gabe._copies = 0
+function gabe.copy(me, what, at, part, life)
+    gabe._copies = gabe._copies + 1
+    local name = "copy:" .. gabe._copies
+    table.insert(gabe._cmds, { what = "copy", target = what, at = at or (me and ('#' .. me.id)) or '', part = part or "", a = tonumber(life) or 0, name = name })
+    if me then me.copy = name end
+    return name
+end
+function gabe.limp(me, who, part, secs, push)
+    table.insert(gabe._cmds, { what = "limp", target = who or (me and ('#' .. me.id)) or "", part = part or "", a = tonumber(secs) or 0.3, b = tonumber(push) or 20 })
+end
+-- Any property of a thing (Set property): position, rotation,
+-- size, colour, visible, active, shadow.
+function gabe.set_prop(name, prop, x, y, z)
+    table.insert(gabe._cmds, { what = "set_prop", target = name, prop = tostring(prop or ""), a = tonumber(x) or 0, b = tonumber(y) or 0, c = tonumber(z) or 0 })
+end
+-- What a thing is now (Property of): x, y, z (its place), turn.
+function gabe.prop(name, p)
+    local e = gabe._entities[name]
+    if e == nil then return 0 end
+    if p == "turn" or p == "yaw" or p == "rotation" then return e.yaw end
+    return tonumber(e[p]) or 0
+end
+-- Cut a thing's joints (a rope cut through, a chain shot).
+function gabe.snap(name)
+    table.insert(gabe._cmds, { what = "snap", target = name })
+end
+function gabe.fall(me, who, secs, push)
+    table.insert(gabe._cmds, { what = "fall", target = who or (me and ('#' .. me.id)) or "", a = tonumber(secs) or 2, b = tonumber(push) or 40 })
+end
+function gabe.throw(me, what, at, secs, part)
+    table.insert(gabe._cmds, { what = "throw", target = what, at = at or "", a = tonumber(secs) or 0.8, part = part or "" })
+end
+-- Numbers every script shares (a score, lives, "is it open").
+function gabe.get(name) return tonumber(gabe._vars[name]) or 0 end
+function gabe.set(name, v) gabe._vars[name] = tonumber(v) or 0 end
+function gabe.add(name, n) gabe._vars[name] = gabe.get(name) + (tonumber(n) or 1) end
+-- Numbers of each thing (a character's health, balance): kept
+-- under the thing's id, so two guards have a health each.
+local function owner(thing)
+    if type(thing) == "table" then return '#' .. tostring(thing.id) end
+    local t = tostring(thing or "")
+    if t:sub(1, 1) == '#' then return t end
+    local e = gabe._entities[t]
+    if e and e.id then return '#' .. tostring(e.id) end
+    return t
+end
+function gabe.its(thing, name)
+    local m = gabe._mine[owner(thing)]
+    return m and tonumber(m[name]) or 0
+end
+-- Whether it was ever given (Its number falls to waits for it).
+function gabe.has_its(thing, name)
+    local m = gabe._mine[owner(thing)]
+    return m ~= nil and m[name] ~= nil
+end
+function gabe.set_its(thing, name, v)
+    local k = owner(thing)
+    gabe._mine[k] = gabe._mine[k] or {}
+    gabe._mine[k][name] = tonumber(v) or 0
+end
+function gabe.add_its(thing, name, n) gabe.set_its(thing, name, gabe.its(thing, name) + (tonumber(n) or 1)) end
+-- Text on the game screen. The same text in the same place is
+-- one line (ten coins showing "Score: {score}" show it once);
+-- secs 0 or nil: until hidden. `owner` (an entity id) lets
+-- that thing hide what it showed.
+function gabe.show_text(text, secs, where, owner)
+    local s = tonumber(secs) or 0
+    local w = where or "middle"
+    gabe._shown[w .. "\0" .. tostring(text)] = { text = tostring(text), where = w, till = s > 0 and (gabe._time + s) or nil, at = gabe._time, owner = owner }
+end
+function gabe.hide_text(owner)
+    for k, t in pairs(gabe._shown) do
+        if owner == nil or t.owner == owner then gabe._shown[k] = nil end
+    end
+end
+-- Put a thing where another is, or back where it started.
+function gabe.put_at(name, place)
+    local e = gabe._entities[name]
+    if e == nil then return end
+    local p = nil
+    if place ~= nil and place ~= "" then p = gabe._entities[place] else p = gabe._starts[name] end
+    if p == nil then return end
+    cmd("move_by", name, p.x - e.x, p.y - e.y, p.z - e.z)
+end
+function gabe.restart() gabe._restart = true end
+-- A thing running a state machine of its own (`me`, the
+-- script's self) is spoken to and asked about; anything else
+-- talks to the player's.
+local function own(me)
+    if type(me) == "table" and me.id ~= nil then return gabe._own[me.id] end
+    return nil
+end
+function gabe.signal(word, me)
+    local who = nil
+    if type(me) == "table" then who = me.id end
+    table.insert(gabe._signals, { tostring(word), who })
+end
+function gabe.state(me)
+    local m = own(me)
+    if m ~= nil then return m.state or "" end
+    return gabe._state or ""
+end
+function gabe.mark(name, me)
+    name = string.lower(tostring(name))
+    local m = own(me)
+    local list = gabe._marks
+    if m ~= nil then list = m.marks end
+    for _, m in ipairs(list) do
+        if string.lower(m) == name then return true end
+    end
+    return false
+end
+function gabe.sound(name, volume) table.insert(gabe._sounds, { tostring(name), tonumber(volume) or 1 }) end
+function gabe.entities()
+    local names = {}
+    for name in pairs(gabe._entities) do
+        if string.byte(name, 1) ~= 35 then names[#names + 1] = name end -- not the id keys
+    end
+    table.sort(names)
+    return names
+end
+
+-- GabeLogic: each value box notes what it gave, for the canvas to show on
+-- its wires (`gabe._w` wraps the value and gives it back unchanged).
+gabe._NIL = "\0nil"
+function gabe._w(me, box, v)
+    -- nil is kept as a mark (a nil in a table is no entry at all).
+    gabe._wires[tostring(me and (me._key or me.id) or 0) .. ":" .. tostring(box)] = if v == nil then gabe._NIL else v
+    return v
+end
+
+-- GabeLogic's own helpers for its boxes (Smooth, Place of, Mix colours).
+-- When GabeLogic plugs into Gabe Engine these come with it.
+function gabe.smooth(me, key, target, secs)
+    me._smooth = me._smooth or {}
+    local now = gabe._time
+    local s = me._smooth[key]
+    if s == nil then
+        me._smooth[key] = { v = target, t = now }
+        return target
+    end
+    local dt = now - s.t
+    s.t = now
+    local k = (secs or 0) <= 0 and 1 or (1 - math.exp(-dt * 3 / secs))
+    s.v = s.v + (target - s.v) * k
+    return s.v
+end
+function gabe.place(name)
+    local e = gabe._entities[name]
+    if e == nil then return { x = 0, y = 0, z = 0 } end
+    return { x = e.x, y = e.y, z = e.z }
+end
+function gabe.mix(a, b, t)
+    t = math.clamp(t or 0.5, 0, 1)
+    return { r = a.r + (b.r - a.r) * t, g = a.g + (b.g - a.g) * t, b = a.b + (b.b - a.b) * t }
+end

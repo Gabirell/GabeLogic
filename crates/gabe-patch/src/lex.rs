@@ -89,11 +89,40 @@ fn words(code: &str) -> Vec<String> {
 /// How much deeper in blocks the code is after this line: `if`,
 /// `function`, `do`, `repeat` open; `end`, `until` close (`while ... do`
 /// and `for ... do` open once, by their `do`).
+///
+/// Luau's `if c then a else b` *expression* has no `end`: an `if` opens a
+/// block only where a statement starts (the line's start, or after `then`,
+/// `else`, `do`, `end`, `;` or `)`), not after `=`, `(`, `,` or `return`.
 pub fn block_delta(line: &str) -> i32 {
+    let code = code_only(line);
     let mut d = 0;
-    for w in words(&code_only(line)) {
-        match w.as_str() {
-            "if" | "function" | "do" | "repeat" => d += 1,
+    // Tokens: words, and single punctuation characters.
+    let mut toks: Vec<String> = Vec::new();
+    let mut w = String::new();
+    for c in code.chars() {
+        if c.is_ascii_alphanumeric() || c == '_' || c == '.' || c == ':' {
+            w.push(c);
+        } else {
+            if !w.is_empty() {
+                toks.push(std::mem::take(&mut w));
+            }
+            if !c.is_whitespace() {
+                toks.push(c.to_string());
+            }
+        }
+    }
+    if !w.is_empty() {
+        toks.push(w);
+    }
+    for (i, t) in toks.iter().enumerate() {
+        match t.as_str() {
+            "if" => {
+                let before = if i == 0 { None } else { Some(toks[i - 1].as_str()) };
+                if matches!(before, None | Some("then" | "else" | "do" | "end" | ";" | ")" | "}" | "]")) {
+                    d += 1;
+                }
+            }
+            "function" | "do" | "repeat" => d += 1,
             "end" | "until" => d -= 1,
             _ => {}
         }
@@ -316,6 +345,9 @@ mod tests {
         assert_eq!(block_delta("gabe.log(\"if then end\") -- if"), 0);
         assert_eq!(block_delta("gabe.after(self, 2, function()"), 1);
         assert_eq!(block_delta("end)"), -1);
+        assert_eq!(block_delta("local v = (if a then 1 else 2)"), 0);
+        assert_eq!(block_delta("gabe.log(if a then \"x\" else \"y\")"), 0);
+        assert_eq!(block_delta("return if a then 1 else 2"), 0);
         assert!(whole_block("if a then\nb()\nend"));
         assert!(!whole_block("b()\nend\nif c then"));
     }

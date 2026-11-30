@@ -64,6 +64,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "gabe-patch-run"
+version = "0.1.0"
+dependencies = [
+ "gabe-patch",
+ "mlua",
+]
+
+[[package]]
 name = "getrandom"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
