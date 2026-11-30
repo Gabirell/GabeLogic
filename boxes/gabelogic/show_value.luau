@@ -4,7 +4,7 @@ box = {
   name = "Show value",
   category = "Screen",
   role = "action",
-  help = "A value on the screen, kept up to date (for trying things out).",
+  help = "A value on the screen, kept up to date (for trying things out): one line, replaced every time it runs.",
   inputs = {
     { id = "run", label = "", kind = "event", value = "" },
     { id = "label", label = "label", kind = "text", value = "Value" },
@@ -13,6 +13,7 @@ box = {
   outputs = {
     { id = "then", label = "then", kind = "event" },
   },
-  code = [[gabe.show_text({in:label} .. ": " .. tostring({in:v}), 0, "top", "{id}")
+  code = [[gabe.hide_text("v" .. self.id .. ":{id}")
+gabe.show_text({in:label} .. ": " .. tostring({in:v}), 0, "top", "v" .. self.id .. ":{id}")
 {out:then}]],
 }

@@ -1,0 +1,3173 @@
+{
+  "name": "Main Level",
+  "things": [
+    {
+      "id": 1,
+      "name": "Floor",
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "size": [
+        24.0,
+        1.0,
+        24.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 2,
+      "name": "Cube",
+      "pos": [
+        -2.6,
+        0.5,
+        -1.0
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 3,
+      "name": "Sphere",
+      "pos": [
+        -0.9,
+        0.5,
+        0.6
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 4,
+      "name": "Cylinder",
+      "pos": [
+        0.8,
+        0.5,
+        -1.4
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 5,
+      "name": "Cone",
+      "pos": [
+        2.4,
+        0.5,
+        0.4
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 6,
+      "name": "Capsule",
+      "pos": [
+        4.0,
+        0.85,
+        -1.2
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 7,
+      "name": "Wall",
+      "pos": [
+        -2.0,
+        0.0,
+        -5.0
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 8,
+      "name": "Doorway",
+      "pos": [
+        2.0,
+        0.0,
+        -5.0
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 9,
+      "name": "Stairs",
+      "pos": [
+        6.6,
+        0.0,
+        -2.6
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 10,
+      "name": "Stairs with Landing",
+      "pos": [
+        -6.5,
+        0.0,
+        7.0
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 11,
+      "name": "Player",
+      "pos": [
+        -6.5,
+        2.0,
+        -9.5
+      ],
+      "yaw": -90.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": true
+    },
+    {
+      "id": 12,
+      "name": "Main Camera",
+      "pos": [
+        0.0,
+        2.4,
+        8.0
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 13,
+      "name": "Point Light",
+      "pos": [
+        -3.0,
+        3.2,
+        2.0
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 14,
+      "name": "Platform A",
+      "pos": [
+        -6.0,
+        1.0,
+        -9.5
+      ],
+      "yaw": 0.0,
+      "size": [
+        4.0,
+        2.0,
+        4.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 15,
+      "name": "Platform B",
+      "pos": [
+        6.0,
+        1.0,
+        -9.5
+      ],
+      "yaw": 0.0,
+      "size": [
+        4.0,
+        2.0,
+        4.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 16,
+      "name": "Rope bridge",
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 17,
+      "name": "Plank 1",
+      "pos": [
+        -3.8456128,
+        1.9380063,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 18,
+      "name": "Plank 2",
+      "pos": [
+        -3.525166,
+        1.8672515,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 19,
+      "name": "Plank 3",
+      "pos": [
+        -3.204714,
+        1.8026485,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 20,
+      "name": "Plank 4",
+      "pos": [
+        -2.884257,
+        1.744197,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 21,
+      "name": "Plank 5",
+      "pos": [
+        -2.5637953,
+        1.6918979,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 22,
+      "name": "Plank 6",
+      "pos": [
+        -2.24333,
+        1.6457509,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 23,
+      "name": "Plank 7",
+      "pos": [
+        -1.9228611,
+        1.6057563,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 24,
+      "name": "Plank 8",
+      "pos": [
+        -1.602389,
+        1.5719144,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 25,
+      "name": "Plank 9",
+      "pos": [
+        -1.2819144,
+        1.5442256,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 26,
+      "name": "Plank 10",
+      "pos": [
+        -0.96143764,
+        1.5226893,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 27,
+      "name": "Plank 11",
+      "pos": [
+        -0.6409594,
+        1.5073063,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 28,
+      "name": "Plank 12",
+      "pos": [
+        -0.32047984,
+        1.4980766,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 29,
+      "name": "Plank 13",
+      "pos": [
+        0.0,
+        1.495,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 30,
+      "name": "Plank 14",
+      "pos": [
+        0.32048008,
+        1.4980766,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 31,
+      "name": "Plank 15",
+      "pos": [
+        0.64095914,
+        1.5073065,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 32,
+      "name": "Plank 16",
+      "pos": [
+        0.96143764,
+        1.5226893,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 33,
+      "name": "Plank 17",
+      "pos": [
+        1.2819146,
+        1.5442255,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 34,
+      "name": "Plank 18",
+      "pos": [
+        1.602389,
+        1.5719144,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 35,
+      "name": "Plank 19",
+      "pos": [
+        1.9228611,
+        1.6057563,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 36,
+      "name": "Plank 20",
+      "pos": [
+        2.2433298,
+        1.6457508,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 37,
+      "name": "Plank 21",
+      "pos": [
+        2.5637953,
+        1.6918979,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 38,
+      "name": "Plank 22",
+      "pos": [
+        2.884257,
+        1.744197,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 39,
+      "name": "Plank 23",
+      "pos": [
+        3.2047138,
+        1.8026484,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 40,
+      "name": "Plank 24",
+      "pos": [
+        3.525166,
+        1.8672515,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 41,
+      "name": "Plank 25",
+      "pos": [
+        3.845613,
+        1.9380063,
+        -9.5
+      ],
+      "yaw": 90.0,
+      "size": [
+        1.2,
+        0.05,
+        0.25
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 42,
+      "name": "Rope left 1",
+      "pos": [
+        -3.9588714,
+        1.9141575,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.08506735,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 43,
+      "name": "Rope left 2",
+      "pos": [
+        -3.6962917,
+        1.8532479,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20408563,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 44,
+      "name": "Rope left 3",
+      "pos": [
+        -3.374934,
+        1.7853726,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20282686,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 45,
+      "name": "Rope left 4",
+      "pos": [
+        -3.0535605,
+        1.723665,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20167857,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 46,
+      "name": "Rope left 5",
+      "pos": [
+        -2.7321727,
+        1.6681255,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20064192,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 47,
+      "name": "Rope left 6",
+      "pos": [
+        -2.4107718,
+        1.6187551,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19971684,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 48,
+      "name": "Rope left 7",
+      "pos": [
+        -2.0893598,
+        1.5755544,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19890568,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 49,
+      "name": "Rope left 8",
+      "pos": [
+        -1.7679374,
+        1.5385239,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19820914,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 50,
+      "name": "Rope left 9",
+      "pos": [
+        -1.4465063,
+        1.5076642,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19762722,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 51,
+      "name": "Rope left 10",
+      "pos": [
+        -1.125068,
+        1.4829755,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19716069,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 52,
+      "name": "Rope left 11",
+      "pos": [
+        -0.80362415,
+        1.4644582,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19681078,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 53,
+      "name": "Rope left 12",
+      "pos": [
+        -0.48217607,
+        1.452114,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19657739,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 54,
+      "name": "Rope left 13",
+      "pos": [
+        -0.16072556,
+        1.4459426,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19646029,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 55,
+      "name": "Rope left 14",
+      "pos": [
+        0.16072579,
+        1.4459435,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19646052,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 56,
+      "name": "Rope left 15",
+      "pos": [
+        0.48217607,
+        1.4521165,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19657683,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 57,
+      "name": "Rope left 16",
+      "pos": [
+        0.803624,
+        1.4644612,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19681093,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 58,
+      "name": "Rope left 17",
+      "pos": [
+        1.1250682,
+        1.4829772,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19716127,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 59,
+      "name": "Rope left 18",
+      "pos": [
+        1.4465065,
+        1.5076647,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19762678,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 60,
+      "name": "Rope left 19",
+      "pos": [
+        1.7679375,
+        1.5385242,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19820893,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 61,
+      "name": "Rope left 20",
+      "pos": [
+        2.0893598,
+        1.5755544,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.1989056,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 62,
+      "name": "Rope left 21",
+      "pos": [
+        2.4107718,
+        1.6187551,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19971687,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 63,
+      "name": "Rope left 22",
+      "pos": [
+        2.7321727,
+        1.6681256,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20064189,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 64,
+      "name": "Rope left 23",
+      "pos": [
+        3.0535603,
+        1.7236651,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20167838,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 65,
+      "name": "Rope left 24",
+      "pos": [
+        3.3749337,
+        1.7853731,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20282714,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 66,
+      "name": "Rope left 25",
+      "pos": [
+        3.696292,
+        1.8532484,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20408605,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 67,
+      "name": "Rope left 26",
+      "pos": [
+        3.9588716,
+        1.9141576,
+        -8.95
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.085067056,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 68,
+      "name": "Rope right 1",
+      "pos": [
+        -3.9588714,
+        1.9141576,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.08506729,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 69,
+      "name": "Rope right 2",
+      "pos": [
+        -3.696292,
+        1.8532484,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20408581,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 70,
+      "name": "Rope right 3",
+      "pos": [
+        -3.374934,
+        1.7853732,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20282687,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 71,
+      "name": "Rope right 4",
+      "pos": [
+        -3.0535605,
+        1.7236652,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20167863,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 72,
+      "name": "Rope right 5",
+      "pos": [
+        -2.7321727,
+        1.6681256,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20064189,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 73,
+      "name": "Rope right 6",
+      "pos": [
+        -2.4107718,
+        1.6187552,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19971661,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 74,
+      "name": "Rope right 7",
+      "pos": [
+        -2.0893598,
+        1.5755545,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19890586,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 75,
+      "name": "Rope right 8",
+      "pos": [
+        -1.7679375,
+        1.5385242,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19820893,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 76,
+      "name": "Rope right 9",
+      "pos": [
+        -1.4465064,
+        1.5076648,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19762701,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 77,
+      "name": "Rope right 10",
+      "pos": [
+        -1.125068,
+        1.4829772,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19716105,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 78,
+      "name": "Rope right 11",
+      "pos": [
+        -0.8036241,
+        1.4644612,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19681069,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 79,
+      "name": "Rope right 12",
+      "pos": [
+        -0.48217607,
+        1.4521165,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19657731,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 80,
+      "name": "Rope right 13",
+      "pos": [
+        -0.16072567,
+        1.4459435,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19646028,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 81,
+      "name": "Rope right 14",
+      "pos": [
+        0.16072568,
+        1.4459426,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19646053,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 82,
+      "name": "Rope right 15",
+      "pos": [
+        0.48217607,
+        1.4521141,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19657691,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 83,
+      "name": "Rope right 16",
+      "pos": [
+        0.80362403,
+        1.4644583,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.196811,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 84,
+      "name": "Rope right 17",
+      "pos": [
+        1.1250682,
+        1.4829754,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19716091,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 85,
+      "name": "Rope right 18",
+      "pos": [
+        1.4465063,
+        1.5076642,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19762698,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 86,
+      "name": "Rope right 19",
+      "pos": [
+        1.7679374,
+        1.5385239,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19820914,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 87,
+      "name": "Rope right 20",
+      "pos": [
+        2.0893598,
+        1.5755543,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19890542,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 88,
+      "name": "Rope right 21",
+      "pos": [
+        2.4107718,
+        1.6187551,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.19971709,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 89,
+      "name": "Rope right 22",
+      "pos": [
+        2.7321727,
+        1.6681255,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20064192,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 90,
+      "name": "Rope right 23",
+      "pos": [
+        3.0535603,
+        1.723665,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20167832,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 91,
+      "name": "Rope right 24",
+      "pos": [
+        3.3749337,
+        1.7853725,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20282711,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 92,
+      "name": "Rope right 25",
+      "pos": [
+        3.696292,
+        1.8532479,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.20408587,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 93,
+      "name": "Rope right 26",
+      "pos": [
+        3.9588716,
+        1.9141575,
+        -10.05
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.04,
+        0.085067116,
+        0.04
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 94,
+      "name": "Post A left",
+      "pos": [
+        -4.0,
+        2.35,
+        -8.81
+      ],
+      "yaw": -0.0,
+      "size": [
+        0.14,
+        1.3,
+        0.14
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 95,
+      "name": "Post A right",
+      "pos": [
+        -4.0,
+        2.35,
+        -10.19
+      ],
+      "yaw": -0.0,
+      "size": [
+        0.14,
+        1.3,
+        0.14
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 96,
+      "name": "Post B left",
+      "pos": [
+        4.0,
+        2.35,
+        -8.81
+      ],
+      "yaw": -0.0,
+      "size": [
+        0.14,
+        1.3,
+        0.14
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 97,
+      "name": "Post B right",
+      "pos": [
+        4.0,
+        2.35,
+        -10.19
+      ],
+      "yaw": -0.0,
+      "size": [
+        0.14,
+        1.3,
+        0.14
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 98,
+      "name": "Handrail left 1",
+      "pos": [
+        -3.5555556,
+        2.955185,
+        -8.81
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.90889096,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 99,
+      "name": "Handrail left 2",
+      "pos": [
+        -2.6666667,
+        2.7892592,
+        -8.81
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.90019464,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 100,
+      "name": "Handrail left 3",
+      "pos": [
+        -1.7777778,
+        2.6707408,
+        -8.81
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.89393157,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 101,
+      "name": "Handrail left 4",
+      "pos": [
+        -0.88888884,
+        2.5996296,
+        -8.81
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.89015216,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 102,
+      "name": "Handrail left 5",
+      "pos": [
+        1.1920929e-7,
+        2.5759258,
+        -8.81
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.8888891,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 103,
+      "name": "Handrail left 6",
+      "pos": [
+        0.8888891,
+        2.5996296,
+        -8.81
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.89015216,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 104,
+      "name": "Handrail left 7",
+      "pos": [
+        1.7777779,
+        2.6707408,
+        -8.81
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.8939313,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 105,
+      "name": "Handrail left 8",
+      "pos": [
+        2.6666667,
+        2.7892594,
+        -8.81
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.9001947,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 106,
+      "name": "Handrail left 9",
+      "pos": [
+        3.5555556,
+        2.9551852,
+        -8.81
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.9088909,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 107,
+      "name": "Hanger left 1",
+      "pos": [
+        -3.1555557,
+        2.313785,
+        -8.88
+      ],
+      "yaw": 0.36843097,
+      "size": [
+        0.025199998,
+        0.9871988,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 108,
+      "name": "Hanger left 2",
+      "pos": [
+        -2.231111,
+        2.164338,
+        -8.88
+      ],
+      "yaw": 0.07199739,
+      "size": [
+        0.025199998,
+        0.99765205,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 109,
+      "name": "Hanger left 3",
+      "pos": [
+        -1.3066666,
+        2.0662427,
+        -8.88
+      ],
+      "yaw": -0.21279605,
+      "size": [
+        0.025199998,
+        1.0054063,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 110,
+      "name": "Hanger left 4",
+      "pos": [
+        -0.38222218,
+        2.0194983,
+        -8.88
+      ],
+      "yaw": -0.49319425,
+      "size": [
+        0.025199998,
+        1.0103697,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 111,
+      "name": "Hanger left 5",
+      "pos": [
+        0.3822224,
+        2.0194993,
+        -8.88
+      ],
+      "yaw": 0.49319595,
+      "size": [
+        0.025199998,
+        1.010368,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 112,
+      "name": "Hanger left 6",
+      "pos": [
+        1.3066669,
+        2.0662432,
+        -8.88
+      ],
+      "yaw": 0.212798,
+      "size": [
+        0.025199998,
+        1.0054053,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 113,
+      "name": "Hanger left 7",
+      "pos": [
+        2.231111,
+        2.164338,
+        -8.88
+      ],
+      "yaw": -0.07199739,
+      "size": [
+        0.025199998,
+        0.9976522,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 114,
+      "name": "Hanger left 8",
+      "pos": [
+        3.1555555,
+        2.3137853,
+        -8.88
+      ],
+      "yaw": -0.36843055,
+      "size": [
+        0.025199998,
+        0.98719877,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 115,
+      "name": "Handrail right 1",
+      "pos": [
+        -3.5555556,
+        2.955185,
+        -10.19
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.90889096,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 116,
+      "name": "Handrail right 2",
+      "pos": [
+        -2.6666667,
+        2.7892592,
+        -10.19
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.90019464,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 117,
+      "name": "Handrail right 3",
+      "pos": [
+        -1.7777778,
+        2.6707408,
+        -10.19
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.89393157,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 118,
+      "name": "Handrail right 4",
+      "pos": [
+        -0.88888884,
+        2.5996296,
+        -10.19
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.89015216,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 119,
+      "name": "Handrail right 5",
+      "pos": [
+        1.1920929e-7,
+        2.5759258,
+        -10.19
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.8888891,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 120,
+      "name": "Handrail right 6",
+      "pos": [
+        0.8888891,
+        2.5996296,
+        -10.19
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.89015216,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 121,
+      "name": "Handrail right 7",
+      "pos": [
+        1.7777779,
+        2.6707408,
+        -10.19
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.8939313,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 122,
+      "name": "Handrail right 8",
+      "pos": [
+        2.6666667,
+        2.7892594,
+        -10.19
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.9001947,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 123,
+      "name": "Handrail right 9",
+      "pos": [
+        3.5555556,
+        2.9551852,
+        -10.19
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.036,
+        0.9088909,
+        0.036
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 124,
+      "name": "Hanger right 1",
+      "pos": [
+        -3.1555557,
+        2.3137853,
+        -10.12
+      ],
+      "yaw": -0.3684313,
+      "size": [
+        0.025199998,
+        0.9871985,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 125,
+      "name": "Hanger right 2",
+      "pos": [
+        -2.231111,
+        2.164338,
+        -10.12
+      ],
+      "yaw": -0.071998335,
+      "size": [
+        0.025199998,
+        0.99765205,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 126,
+      "name": "Hanger right 3",
+      "pos": [
+        -1.3066666,
+        2.0662432,
+        -10.12
+      ],
+      "yaw": 0.21279797,
+      "size": [
+        0.025199998,
+        1.0054052,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 127,
+      "name": "Hanger right 4",
+      "pos": [
+        -0.38222218,
+        2.0194993,
+        -10.12
+      ],
+      "yaw": 0.49319595,
+      "size": [
+        0.025199998,
+        1.010368,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 128,
+      "name": "Hanger right 5",
+      "pos": [
+        0.3822224,
+        2.0194983,
+        -10.12
+      ],
+      "yaw": -0.49319425,
+      "size": [
+        0.025199998,
+        1.0103697,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 129,
+      "name": "Hanger right 6",
+      "pos": [
+        1.3066669,
+        2.0662425,
+        -10.12
+      ],
+      "yaw": -0.21279605,
+      "size": [
+        0.025199998,
+        1.0054064,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 130,
+      "name": "Hanger right 7",
+      "pos": [
+        2.231111,
+        2.164338,
+        -10.12
+      ],
+      "yaw": 0.071996465,
+      "size": [
+        0.025199998,
+        0.9976522,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 131,
+      "name": "Hanger right 8",
+      "pos": [
+        3.1555555,
+        2.313785,
+        -10.12
+      ],
+      "yaw": 0.3684305,
+      "size": [
+        0.025199998,
+        0.9871991,
+        0.025199998
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 132,
+      "name": "Heavy crate",
+      "pos": [
+        0.0,
+        6.0,
+        -9.5
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "colour": [
+        0.6,
+        0.62,
+        0.66
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    }
+  ]
+}

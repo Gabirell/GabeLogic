@@ -1,0 +1,77 @@
+{
+  "name": "Appears after a while",
+  "things": [
+    {
+      "id": 1,
+      "name": "Appears after a while",
+      "pos": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        0.95,
+        0.6,
+        0.25
+      ],
+      "visible": true,
+      "shape": "Cube",
+      "solid": false,
+      "player": false
+    },
+    {
+      "id": 2,
+      "name": "Player",
+      "pos": [
+        -5.0,
+        0.9,
+        0.0
+      ],
+      "yaw": 0.0,
+      "size": [
+        0.6,
+        1.8,
+        0.6
+      ],
+      "colour": [
+        0.35,
+        0.65,
+        1.0
+      ],
+      "visible": true,
+      "shape": "Capsule",
+      "solid": false,
+      "player": true
+    },
+    {
+      "id": 3,
+      "name": "Lamp",
+      "pos": [
+        2.5,
+        0.5,
+        2.5
+      ],
+      "yaw": 0.0,
+      "size": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "colour": [
+        1.0,
+        0.9,
+        0.4
+      ],
+      "visible": true,
+      "shape": "Sphere",
+      "solid": false,
+      "player": false
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+[package]
+name = "gabe-patch-ui"
+description = "GabeLogic's canvas, code view, stage view and inspector, as egui widgets (Gabe Engine can host them)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gabe-patch = { path = "../gabe-patch" }
+egui.workspace = true

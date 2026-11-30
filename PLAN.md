@@ -150,3 +150,72 @@ check).
    as a build switch? Or only the Logic patches?
 5. **The first live demo.** A 2D test stage inside GabeLogic (fast, no
    engine needed), or straight into the engine's 3D scene through MCP?
+
+**Answers (Gabriel, 2026-11-30):** 1–4 as recommended; "everything should
+use Lua or Luau, except the main Gabe Engine core"; 5: both, choosing per
+case. *Chosen for 1.0: the 2D test stage inside GabeLogic (fast, no physics);
+the 3D stage through MCP is in ROADMAP.md.*
+
+## As built in 1.0 (2026-11-30)
+
+What changed from the plan above, and why (the plan is kept as written):
+
+- **No `gabe-patch-luau` crate.** Writing and reading Luau live in
+  `gabe-patch` (`luau_out.rs`, `luau_in.rs`). They share the box templates
+  and are small.
+- **No full_moon.** Reading Luau back matches each box's own template
+  against the text between its markers (holes filled by balanced
+  expressions or whole blocks), then checks by writing the patch out again
+  and comparing. A full parser was not needed for that, and full_moon
+  would not have known which box a piece of code is. Anything that does
+  not match is kept as a Lua code box, so no Luau is ever refused.
+- **Saved as `.luau`, not `.gpatch`.** The `.luau` file is the patch
+  (decision 2). A project folder is `stage.json` plus one `.luau` per thing.
+- **Boxes have a title, an icon and a note** (Gabriel's request mid-way). The
+  title is the name in the code marker; icon and note live in the layout
+  comment.
+
+| # | Status |
+|---|---|
+| M0 | Done |
+| M1 | Done: model, Luau out, runtime. All 18 engine cards behave frame by frame like the engine's own Lua (14 visibly act on the flat stage; the other 4 need hits or a guard facing the player) |
+| M2 | Done: editor with live values on wires, inspector, stage, console, undo, save. Screenshots in GUIDE.md |
+| M3 | Done: Luau → patch and the two-way code panel; every card and example round trips exactly |
+| M4 | Partly: box library from `.luau` files and engine import (cards and `.gabe` scenes) done; **sub-patches not done** (ROADMAP item 1) |
+| M5 | Not started: needs Gabriel's go-ahead to edit Gabe Engine |
+
+Tests (2026-11-30): 23 in total (`cargo test --workspace`, then
+`gabelogic --check` for the 24 examples). They cover round trips, code
+edits (number, rename, delete, hand code, plain Luau), engine equivalence,
+every one of the 99 boxes compiling, running and reading back, the four
+live examples' behaviour, the endless-loop stop, and box untangling.
+
+## Rust or Luau, where (advice asked by Gabriel, 2026-11-30)
+
+**Keep the split by what changes and who writes it, not by language
+loyalty.**
+
+| Layer | Language | Why |
+|---|---|---|
+| Rendering, physics (Rapier), animation, motion matching, file formats, the editor | **Rust** | Hot loops over thousands of things every frame; Rust is 10–50× faster than any interpreted language there, with no garbage-collector pauses. Bugs here crash the engine, so they want the compiler's checks |
+| The Luau host itself (sandbox, budget, `gabe.*` API) | **Rust** | It is the security boundary: what a script may touch is decided here, not in Luau |
+| Game logic: what things do, rules, recipes, boxes, addons, mods | **Luau** | Changes all the time, written by non-programmers and players, must reload while running and must be safe to share. Luau is built for this: sandboxed, fast for a script language, typed when you want |
+
+How to decide later, by measuring rather than guessing:
+
+1. **Performance.** When a patch or script shows up as slow (measure it
+   per frame), move *that one operation* into Rust as a new `gabe.*` call
+   and keep the logic in Luau. Example: `gabe.sees` (line of sight) is in
+   Luau today; if a crowd of guards makes it slow, it becomes a Rust call.
+   Moving the core *into* Luau would make it slower, never faster.
+2. **Stability.** Rust is the more stable place for code that rarely
+   changes; Luau is the safer place for code that changes daily (an error
+   there stops one patch, not the engine, as the endless-loop test shows).
+3. **Security.** Untrusted code (mods, shared patches) must only ever be
+   Luau, run with no file, network or OS access (GabeLogic gives scripts
+   only table, string, math, utf8 and coroutine) and with an instruction
+   budget. Never let shared content run Rust.
+
+So: no big conversion either way. Rust stays the engine; Luau is
+everything a game maker touches; things cross the line one measured call
+at a time.

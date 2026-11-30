@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/gabe-patch", "crates/gabe-patch-run"]
+members = ["crates/gabe-patch", "crates/gabe-patch-run", "crates/gabe-patch-ui", "app"]
 # probes/ and tools/ are separate workspaces (they build against Gabe Engine).
 exclude = ["probes", "tools"]
 
