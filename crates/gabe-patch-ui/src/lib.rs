@@ -11,6 +11,7 @@
 pub mod canvas;
 pub mod code_view;
 pub mod inspector;
+pub mod save_box;
 pub mod stage_view;
 pub mod style;
 

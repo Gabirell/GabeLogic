@@ -45,6 +45,8 @@ enum CodeState {
 pub struct App {
     /// The code panel's search, and the box it last showed.
     code_search: code_view::CodeSearch,
+    /// "Save this box as…" being named.
+    save_box: gabe_patch_ui::save_box::SaveBox,
     /// The game's mouse over the stage (last frame) and gamepads.
     mouse: stage_view::StageMouse,
     pads: crate::pad::Pads,
@@ -122,6 +124,7 @@ impl App {
             mouse: Default::default(),
             pads: crate::pad::Pads::new(),
             code_search: Default::default(),
+            save_box: Default::default(),
             examples,
             import_path: String::new(),
             show_import: false,
@@ -229,6 +232,11 @@ impl App {
                 self.refresh_code();
             }
         }
+    }
+
+    /// The box library's folder (boxes of one's own go in its `mine/`).
+    fn lib_dir(&self) -> PathBuf {
+        gabe_patch::Library::find_boxes_dir().unwrap_or_else(|| self.root.join("boxes"))
     }
 
     fn save(&mut self) {
@@ -471,6 +479,25 @@ impl App {
         }
         if let Some(before) = inspected {
             self.changed(before, now, false);
+        }
+        // "Save this box as…": a box of one's own, in boxes/mine.
+        if let Some(sel) = self.canvas.selected.filter(|s| self.project.patches.get(self.current).is_some_and(|p| p.node(*s).is_some())) {
+            let out = gabe_patch_ui::save_box::save_box_ui(ui, &mut self.save_box, &self.project.patches[self.current], sel, &self.lib);
+            if let Some(d) = out.made {
+                let dir = self.lib_dir().join("mine");
+                let path = dir.join(format!("{}.luau", d.id));
+                match std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&path, gabe_patch::boxes::write_box(&d))) {
+                    Ok(()) => {
+                        self.message = format!("Saved: {} is under My boxes ({})", d.name, path.display());
+                        self.lib.put(d);
+                    }
+                    Err(e) => self.message = format!("Not saved: {e}"),
+                }
+            }
+            if let Some(e) = out.error {
+                self.message = format!("Not saved: {e}");
+            }
+            ui.add_space(6.0);
         }
         ui.horizontal(|ui| {
             ui.label(RichText::new("{ }  Code (Luau)").strong());

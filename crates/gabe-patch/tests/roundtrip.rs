@@ -220,3 +220,45 @@ fn a_frame_keeps_the_code_and_comes_back_from_it() {
     p.remove_frame(f);
     assert!(p.frame(f).is_none() && p.node(n).is_some());
 }
+
+
+/// "Save this box as…": a box as it is set up becomes a box file that reads
+/// back as the same box, with its values as starting values; a Luau code
+/// box's code becomes its own; a patch using it reads back exactly.
+#[test]
+fn a_box_saved_from_the_canvas_reads_back_and_runs_in_a_patch() {
+    let mut lib = lib();
+    let mut p = Patch { name: "own".into(), owner: 1, ..Default::default() };
+    let n = p.add(&lib, "set_colour", [0.0, 0.0]);
+    p.node_mut(n).unwrap().values.insert("c".into(), "0.1, 0.9, 0.3".into());
+    p.node_mut(n).unwrap().note = Some("Turns it green".into());
+    let d = gabe_patch::boxes::make_own(&lib, p.node(n).unwrap(), "Go green").unwrap();
+    assert_eq!((d.id.as_str(), d.category.as_str(), d.help.as_str()), ("my_go_green", "My boxes", "Turns it green"));
+    assert_eq!(d.input("c").unwrap().value, "0.1, 0.9, 0.3");
+    let text = gabe_patch::boxes::write_box(&d);
+    let back = gabe_patch::boxes::read_box(&text, "my_go_green.luau").unwrap();
+    assert_eq!((back.id.clone(), back.inputs.clone(), back.outputs.clone(), back.code.trim().to_string(), back.role.clone()), (d.id.clone(), d.inputs.clone(), d.outputs.clone(), d.code.trim().to_string(), d.role.clone()));
+    // A Luau code box: its code becomes the box's.
+    let c = p.add(&lib, "luau_value", [0.0, 200.0]);
+    p.node_mut(c).unwrap().values.insert("code".into(), "gabe.time() * 2 -- ]] tricky".into());
+    let twice = gabe_patch::boxes::make_own(&lib, p.node(c).unwrap(), "Twice the time").unwrap();
+    assert!(twice.inputs.is_empty() && twice.code.contains("gabe.time() * 2"), "{twice:?}");
+    let twice_back = gabe_patch::boxes::read_box(&gabe_patch::boxes::write_box(&twice), "t.luau").unwrap();
+    assert_eq!(twice_back.code.trim(), twice.code.trim());
+    // The same name again: a new id.
+    lib.put(back.clone());
+    assert_eq!(gabe_patch::boxes::make_own(&lib, p.node(n).unwrap(), "Go green").unwrap().id, "my_go_green_2");
+    // Used in a patch, it compiles and reads back as itself.
+    lib.put(twice_back);
+    let mut q = Patch { name: "uses".into(), owner: 1, ..Default::default() };
+    let e = q.add(&lib, "every_frame", [0.0, 0.0]);
+    let g = q.add(&lib, "my_go_green", [300.0, 0.0]);
+    q.connect(&lib, e, "then", g, "run").unwrap();
+    let names = |_: u64| Some("Lamp".to_string());
+    let code = luau_out::compile(&q, &lib, &names).unwrap();
+    assert!(code.contains("0.9"), "{code}");
+    for prev in [Some(&q), None] {
+        let r = luau_in::read(&code, &lib, &names, prev).unwrap();
+        assert!(r.exact && r.patch.nodes.iter().any(|n| n.kind == "my_go_green"), "{:?}\n{code}", r.notes);
+    }
+}

@@ -420,6 +420,18 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
 
     let mut acts: Vec<Act> = Vec::new();
 
+    // A click or drag on the canvas takes the keyboard from a text field
+    // (the code, a name), so Delete, ⌘J and the rest act on the boxes.
+    // (egui counts any focused widget as typing, so the canvas lets go of
+    // the focus rather than taking it.)
+    if resp.clicked() || resp.secondary_clicked() || resp.drag_started() {
+        ui.memory_mut(|m| {
+            if let Some(f) = m.focused() {
+                m.surrender_focus(f);
+            }
+        });
+    }
+
     // A box dragged in from the library lands where it is let go.
     if let Some(b) = resp.dnd_release_payload::<BoxDrag>() {
         if let Some(q) = ptr {

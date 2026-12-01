@@ -12,6 +12,7 @@ Ideas are never deleted: answered ones keep their answer.
 | **1.2** | **More boxes** (ROADMAP 4): time (one after another, again and again, not too often, once after, timers), memory (remember, count up, each time the other, remembered lists), **lists** (a wire type of their own), weighted random pick, **mouse and gamepad** (the same as Gabe Engine's: Clicked, Mouse on it, Gamepad stick, buttons as keys); example click-and-count | 2026-12-01 |
 | **1.3** | **Comment frames** (ROADMAP 5): coloured areas with a title behind boxes; ⌘J or right-click to make one round picked boxes; title bar drags it with its boxes, corner resizes, colours; kept in the layout comment; example breathing-lamp has two | 2026-12-01 |
 | **1.4** | **Search inside the code** (ROADMAP 6): find line with every match marked, "n of m", Enter / ⏶⏷; click a marker or a box's line to pick it on the canvas (value boxes by their own line); a box picked on the canvas scrolls the code to it | 2026-12-01 |
+| **1.5** | **Box files written from the editor** (ROADMAP 7): Save this box as… (values become its starting values, note its help, a Luau code box's code its own code), `boxes/mine/`; clicking the canvas lets go of the keyboard | 2026-12-01 |
 
 ## Next
 
@@ -37,6 +38,8 @@ Ideas are never deleted: answered ones keep their answer.
 6. **Search inside the code** and click a marker to pick its box.
    **Done in 1.4.**
 7. **Box files written from the editor** ("Save this box as…").
+   **Done in 1.5.** Still open: a whole group saved as one box (a group
+   used in several places, item 1).
 
 ## Ideas inbox
 

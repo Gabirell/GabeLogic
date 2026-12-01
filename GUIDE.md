@@ -160,6 +160,23 @@ box = {
 it; `{out:then}` (in actions and events) is where the next boxes go;
 `{id}` is the box's own number.
 
+## Boxes of your own: Save this box as… (1.5)
+
+![Save this box as…: naming a box of one's own](docs/shots/save-box.png)
+
+Pick a box set up the way you like it and press **💾 Save this box as…**
+(under the box's settings), type a name, Enter. It becomes a box of your
+own under **My boxes**, for any patch:
+
+- what is typed into it now becomes its starting values; its note becomes
+  its help;
+- a **Luau code** or **Luau value** box's code becomes the box's own code,
+  so code written once by hand is a box from then on;
+- it is a `.luau` box file you can open and edit: in GabeLogic in
+  `boxes/mine/`, in Gabe Engine in the project's `boxes/gabelogic/`;
+- a second box of the same name gets a new id (`my_go_green_2`), so a
+  patch that uses the first keeps it.
+
 ## Finding things in the code (1.4)
 
 ![Search in the code: clicking the found line picks Mix colours on the canvas](docs/shots/code-search.png)

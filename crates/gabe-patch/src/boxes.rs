@@ -147,6 +147,81 @@ pub fn read_box(source: &str, file_name: &str) -> Result<BoxDef, String> {
     Ok(BoxDef { id, name, category: Some(text("category")).filter(|c| !c.is_empty()).unwrap_or_else(|| "My boxes".into()), role, inputs, outputs, code, help: text("help"), source: file_name.into() })
 }
 
+/// A box file's text for a box (the same `box = { ... }` table
+/// [`read_box`] reads; ports' values as typed).
+pub fn write_box(d: &BoxDef) -> String {
+    let q = |s: &str| format!("{s:?}");
+    // A long string the code cannot end early.
+    let long = |t: &str| {
+        let mut eq = String::new();
+        while t.contains(&format!("]{eq}]")) || t.ends_with(&format!("]{eq}")) {
+            eq.push('=');
+        }
+        format!("[{eq}[\n{t}]{eq}]")
+    };
+    let ports = |ps: &[PortDef]| ps.iter().map(|p| format!("    {{ id = {}, label = {}, kind = {}, value = {} }},\n", q(&p.id), q(&p.label), q(p.ty.word()), q(&p.value))).collect::<String>();
+    let (role, func) = match &d.role {
+        Role::Event { func } => ("event", format!("  func = {},\n", q(func))),
+        Role::Action => ("action", String::new()),
+        Role::Value => ("value", String::new()),
+    };
+    format!(
+        "-- GabeLogic box: {}. Made in the editor (Save this box as…); edit freely.\nbox = {{\n  id = {},\n  name = {},\n  category = {},\n  role = {},\n{func}  help = {},\n  inputs = {{\n{}  }},\n  outputs = {{\n{}  }},\n  code = {},\n}}\n",
+        d.name.replace('\n', " "),
+        q(&d.id),
+        q(&d.name),
+        q(&d.category),
+        q(role),
+        q(&d.help),
+        ports(&d.inputs),
+        ports(&d.outputs),
+        long(&d.code)
+    )
+}
+
+/// A box of one's own made from a box as it is set up on the canvas ("Save
+/// this box as…"): its typed values become the new box's starting values,
+/// its note its help; a Luau code box's code becomes the box's own code.
+/// The id is new (from the name), never one the library has.
+pub fn make_own(lib: &Library, node: &crate::patch::Node, name: &str) -> Result<BoxDef, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("give the box a name".into());
+    }
+    let base = lib.get(&node.kind).ok_or(format!("no box `{}`", node.kind))?;
+    let mut d = base.clone();
+    let stem = crate::lex::slug(name);
+    let stem = if stem.is_empty() { "my_box".to_string() } else { stem };
+    let mut id = format!("my_{stem}");
+    let mut n = 2;
+    while lib.get(&id).is_some() {
+        id = format!("my_{stem}_{n}");
+        n += 1;
+    }
+    d.id = id;
+    d.name = name.to_string();
+    d.category = "My boxes".into();
+    d.source = String::new();
+    if let Some(note) = node.note.as_deref().filter(|n| !n.trim().is_empty()) {
+        d.help = note.trim().to_string();
+    } else if !base.help.is_empty() {
+        d.help = format!("{} (made from {})", base.help, base.name);
+    }
+    // Hand-written code (`{lua:code}`) becomes the box's own code.
+    let holes: Vec<String> = d.inputs.iter().filter(|p| d.code.contains(&format!("{{lua:{}}}", p.id))).map(|p| p.id.clone()).collect();
+    for h in &holes {
+        let typed = node.values.get(h).cloned().or_else(|| d.input(h).map(|p| p.value.clone())).unwrap_or_default();
+        d.code = d.code.replace(&format!("{{lua:{h}}}"), &typed);
+    }
+    d.inputs.retain(|p| !holes.contains(&p.id));
+    for p in &mut d.inputs {
+        if let Some(v) = node.values.get(&p.id) {
+            p.value = v.clone();
+        }
+    }
+    Ok(d)
+}
+
 /// Every box a patch can use.
 #[derive(Clone, Debug, Default)]
 pub struct Library {
@@ -168,6 +243,20 @@ impl Library {
             match std::fs::read_to_string(&f).map_err(|e| e.to_string()).and_then(|s| read_box(&s, &f.display().to_string())) {
                 Ok(b) => lib.put(b),
                 Err(e) => lib.problems.push(format!("{}: {e}", f.display())),
+            }
+        }
+        lib
+    }
+
+    /// The standard library, then the boxes in these folders (one's own:
+    /// a later box with the same id stands in for an earlier one).
+    pub fn with_own(dirs: &[std::path::PathBuf]) -> Library {
+        let mut lib = Library::standard();
+        for d in dirs {
+            let own = Library::load(d);
+            lib.problems.extend(own.problems);
+            for b in own.boxes {
+                lib.put(b);
             }
         }
         lib

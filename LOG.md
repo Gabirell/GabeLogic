@@ -2,6 +2,28 @@
 
 Newest first. Each entry: what was done, what was measured, the commit.
 
+## 2026-12-01: 1.5, Save this box as…
+
+ROADMAP 7.
+- `gabe-patch::boxes`: `write_box` (a box file `read_box` reads back the
+  same), `make_own` (from a node: typed values → starting values, note →
+  help, `{lua:…}` holes filled with the typed code and dropped as inputs,
+  id `my_<slug>`, never one the library has), `Library::with_own(dirs)`.
+- `gabe-patch-ui::save_box`: the button and name line (`SaveOut`: the box
+  made, an error, the button's place for UI checks). The app saves to
+  `boxes/mine/` (read with the library, which reads sub-folders).
+- Canvas: a click or drag on it lets go of the keyboard (a text field
+  kept it: Delete or ⌘J after typing in the code went to the code). egui
+  counts any focused widget as typing, so the canvas surrenders focus
+  rather than taking it. Found by the engine's UI check 41, where typing
+  a box's name went into the code still holding the keyboard and renamed
+  the box through its marker line.
+- Measured: test `a_box_saved_from_the_canvas_reads_back_and_runs_in_a_patch`
+  (file reads back as the same box; a Luau value box's code, even with
+  `]]` in it, becomes the box's; a second "Go green" is `my_go_green_2`; a
+  patch using it reads back exactly, warm and cold); `--check` 26/26. In
+  Gabe Engine: UI check 41.
+
 ## 2026-12-01: 1.4, search in the code; click the code to pick a box
 
 ROADMAP 6.
