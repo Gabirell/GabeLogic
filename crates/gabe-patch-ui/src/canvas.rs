@@ -13,9 +13,17 @@
 //!   Ctrl/⌘+D makes a copy.
 //! - Values show on their wires as they flow; a box glows green as it
 //!   runs; a white dot runs along an event wire when it fires.
+//! - Sub-patches: Shift-click boxes (or Shift-drag round them), then
+//!   Ctrl/⌘+G or right-click → *Make one box of these*. The group shows as
+//!   one box whose ports are the wires crossing its edge (wire to them as
+//!   to any box); double-click it to open it and edit its boxes in place,
+//!   Esc to close it; right-click → *Take apart* gives the boxes back. The
+//!   code is the same grouped or not.
 
 use egui::{pos2, vec2, Align2, Color32, FontId, Id, Key, PointerButton, Pos2, Rect, Rounding, Sense, Shape, Stroke, Ui, Vec2};
-use gabe_patch::{BoxDef, Library, Node, Patch, PortDef, Role, Type};
+use std::collections::BTreeSet;
+
+use gabe_patch::{BoxDef, EdgePort, Group, Library, Node, Patch, PortDef, Role, Type};
 
 use crate::{style, Live};
 
@@ -27,6 +35,8 @@ const PAD: f32 = 8.0;
 // 3.5 (was 5.0; Gabriel, 2026-11-30: "a little smaller, more aesthetic"); the grab area is unchanged.
 const DOT: f32 = 3.5;
 const INSET: f32 = 9.0;
+/// A closed group's width (its ports carry their box's name too).
+const GW: f32 = 280.0;
 /// How near the pointer must be to a dot to grab it.
 const GRAB: f32 = 13.0;
 
@@ -38,6 +48,10 @@ enum Drag {
     #[default]
     None,
     Pan,
+    /// A closed group being moved.
+    Group { id: u64, grab: Vec2 },
+    /// Shift-drag on the canvas: a band picking the boxes inside it.
+    Band { from: Pos2 },
     Node { id: u64, grab: Vec2 },
     Wire { node: u64, port: String, out: bool, ty: Type },
 }
@@ -78,11 +92,15 @@ pub struct CanvasState {
     /// the canvas take a few frames to find their size).
     pub fit: bool,
     fit_frames: u8,
+    /// More boxes picked with the one in `selected` (Shift-click, Shift-drag).
+    pub multi: BTreeSet<u64>,
+    /// The group open for editing (its boxes shown in place).
+    pub open: Option<u64>,
 }
 
 impl Default for CanvasState {
     fn default() -> Self {
-        CanvasState { offset: vec2(60.0, 60.0), zoom: 1.0, selected: None, drag: Drag::None, drag_before: None, finder: None, edit: None, menu_world: [0.0, 0.0], fit: true, fit_frames: 0 }
+        CanvasState { offset: vec2(60.0, 60.0), zoom: 1.0, selected: None, drag: Drag::None, drag_before: None, finder: None, edit: None, menu_world: [0.0, 0.0], fit: true, fit_frames: 0, multi: BTreeSet::new(), open: None }
     }
 }
 
@@ -95,6 +113,9 @@ pub struct Out {
     pub undo: Option<Patch>,
     /// A plain message for the status line (a wire that does not fit...).
     pub message: Option<String>,
+    /// Where each box and closed group was drawn, on screen (for a host's
+    /// UI checks to click them).
+    pub drawn: Vec<(u64, Rect)>,
 }
 
 struct Geo {
@@ -161,6 +182,66 @@ enum Act {
     Duplicate(u64),
     Add { kind: String, at: [f32; 2], wire: Option<(u64, String, bool, Type)> },
     ClearWires(u64),
+    /// Make one box of these (a sub-patch).
+    Group(Vec<u64>),
+    TakeApart(u64),
+    /// Delete a group with its boxes.
+    RemoveGroup(u64),
+    /// Delete several boxes.
+    RemoveMany(Vec<u64>),
+}
+
+/// The real box and port behind a port shown on the canvas: a closed
+/// group's port is one of its boxes'.
+fn resolve(p: &Patch, id: u64, port: &str) -> (u64, String) {
+    if p.group(id).is_some() {
+        if let Some(e) = EdgePort::from_key(port) {
+            return (e.member, e.port);
+        }
+    }
+    (id, port.to_string())
+}
+
+/// Where a box's port shows: on its closed group's edge when it is hidden
+/// inside one.
+fn shown(p: &Patch, open: Option<u64>, id: u64, port: &str) -> (u64, String) {
+    match p.group_of(id).filter(|g| Some(g.id) != open) {
+        Some(g) => (g.id, EdgePort { member: id, port: port.to_string() }.key()),
+        None => (id, port.to_string()),
+    }
+}
+
+/// A closed group's box: its edge ports, each named after its box and port.
+fn group_geo(p: &Patch, g: &Group, lib: &Library, origin: Pos2, z: f32) -> Geo {
+    let (ins, outs) = p.edge_ports(g.id);
+    let def = |e: &EdgePort, out: bool| -> PortDef {
+        let n = p.node(e.member);
+        let d = n.and_then(|n| lib.get(&n.kind));
+        let port = d.and_then(|d| if out { d.output(&e.port) } else { d.input(&e.port) });
+        let who = match (n, d) {
+            (Some(n), Some(d)) => n.shown_name(&d.name).to_string(),
+            _ => format!("box {}", e.member),
+        };
+        let label = match port.map(|q| q.label.clone()).filter(|l| !l.is_empty()) {
+            Some(l) => format!("{} · {l}", short(&who, 12)),
+            None => short(&who, 18),
+        };
+        PortDef { id: e.key(), label, ty: port.map(|q| q.ty).unwrap_or(Type::Any), value: String::new() }
+    };
+    let ins: Vec<PortDef> = ins.iter().map(|e| def(e, false)).collect();
+    let outs: Vec<PortDef> = outs.iter().map(|e| def(e, true)).collect();
+    let x0 = origin + vec2(g.pos[0], g.pos[1]) * z;
+    let rows = ins.len().max(outs.len()).max(1) as f32;
+    let icon_h = if g.icon.as_deref().is_some_and(|s| !s.trim().is_empty()) { ICON } else { 0.0 };
+    let h = HEAD + icon_h + rows * ROW + PAD + 14.0;
+    let rect = Rect::from_min_size(x0, vec2(GW, h) * z);
+    let row_y = |i: usize| x0.y + (HEAD + icon_h + (i as f32 + 0.5) * ROW) * z;
+    Geo {
+        rect,
+        ins: ins.into_iter().enumerate().map(|(i, d)| (pos2(x0.x + INSET * z, row_y(i)), d)).collect(),
+        outs: outs.into_iter().enumerate().map(|(i, d)| (pos2(rect.max.x - INSET * z, row_y(i)), d)).collect(),
+        icon: (icon_h > 0.0).then(|| Rect::from_min_size(x0 + vec2(0.0, HEAD) * z, vec2(GW, ICON) * z)),
+    }
 }
 
 /// Draw and run the canvas for one patch.
@@ -233,13 +314,18 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     if let Some(s) = st.selected {
         order.sort_by_key(|&i| p.nodes[i].id == s);
     }
-    let geos: Vec<(usize, u64, Geo)> = order.iter().filter_map(|&i| lib.get(&p.nodes[i].kind).map(|d| (i, p.nodes[i].id, geo(&p.nodes[i], d, origin, z)))).collect();
-    let geo_of = |id: u64| geos.iter().find(|(_, nid, _)| *nid == id).map(|(_, _, g)| g);
+    // Sub-patches: a closed group's boxes hide behind its own box.
+    st.open = st.open.filter(|g| p.group(*g).is_some());
+    let open = st.open;
+    let hidden: BTreeSet<u64> = p.groups.iter().filter(|g| Some(g.id) != open).flat_map(|g| g.members.iter().copied()).collect();
+    let geos: Vec<(usize, u64, Geo)> = order.iter().filter(|&&i| !hidden.contains(&p.nodes[i].id)).filter_map(|&i| lib.get(&p.nodes[i].kind).map(|d| (i, p.nodes[i].id, geo(&p.nodes[i], d, origin, z)))).collect();
+    let ggeos: Vec<(u64, Geo)> = p.groups.iter().filter(|g| Some(g.id) != open).map(|g| (g.id, group_geo(p, g, lib, origin, z))).collect();
+    let geo_of = |id: u64| geos.iter().find(|(_, nid, _)| *nid == id).map(|(_, _, g)| g).or_else(|| ggeos.iter().find(|(gid, _)| *gid == id).map(|(_, g)| g));
 
     // What is under the pointer: a port first, then a box.
     let port_at = |q: Pos2| -> Option<(u64, String, bool, Type, Pos2)> {
         let mut best: Option<(f32, (u64, String, bool, Type, Pos2))> = None;
-        for (_, id, g) in &geos {
+        for (id, g) in geos.iter().map(|(_, id, g)| (id, g)).chain(ggeos.iter().map(|(id, g)| (id, g))) {
             let id = *id;
             for (out_side, ports) in [(false, &g.ins), (true, &g.outs)] {
                 for (c, port) in ports.iter() {
@@ -252,7 +338,8 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
         }
         best.map(|b| b.1)
     };
-    let node_at = |q: Pos2| -> Option<u64> { geos.iter().rev().find(|(_, _, g)| g.rect.contains(q)).map(|(_, id, _)| *id) };
+    let node_at = |q: Pos2| -> Option<u64> { ggeos.iter().rev().find(|(_, g)| g.rect.contains(q)).map(|(id, _)| *id).or_else(|| geos.iter().rev().find(|(_, _, g)| g.rect.contains(q)).map(|(_, id, _)| *id)) };
+    let shift = ui.input(|i| i.modifiers.shift);
 
     let mut acts: Vec<Act> = Vec::new();
 
@@ -267,7 +354,9 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     // Dragging.
     if resp.drag_started_by(PointerButton::Primary) {
         let press = ui.input(|i| i.pointer.press_origin()).unwrap_or_default();
-        if let Some((id, port, is_out, ty, _)) = port_at(press) {
+        if let Some((sid, sport, is_out, ty, _)) = port_at(press) {
+            // A closed group's port is one of its boxes'.
+            let (id, port) = resolve(p, sid, &sport);
             if !is_out {
                 // Picking up the end of a wire already there (the latest one
                 // into an event input), else starting a wire from the input.
@@ -282,10 +371,19 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                 st.drag = Drag::Wire { node: id, port, out: is_out, ty };
             }
         } else if let Some(id) = node_at(press) {
-            let n = p.node(id).unwrap();
             st.drag_before = Some(p.clone());
-            st.drag = Drag::Node { id, grab: (press - origin) / z - vec2(n.pos[0], n.pos[1]) };
+            if let Some(g) = p.group(id) {
+                st.drag = Drag::Group { id, grab: (press - origin) / z - vec2(g.pos[0], g.pos[1]) };
+            } else {
+                let n = p.node(id).unwrap();
+                st.drag = Drag::Node { id, grab: (press - origin) / z - vec2(n.pos[0], n.pos[1]) };
+            }
+            if !st.multi.contains(&id) {
+                st.multi.clear();
+            }
             st.selected = Some(id);
+        } else if shift {
+            st.drag = Drag::Band { from: press };
         } else {
             st.drag = Drag::Pan;
         }
@@ -302,7 +400,23 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                     // Snap to the grid when Shift is held up.
                     let snap = !ui.input(|i| i.modifiers.alt);
                     let s = |v: f32| if snap { (v / 12.0).round() * 12.0 } else { v };
+                    let old = n.pos;
                     n.pos = [s(w.x), s(w.y)];
+                    // The other picked boxes go with it.
+                    let d = [n.pos[0] - old[0], n.pos[1] - old[1]];
+                    for m in st.multi.iter().filter(|m| **m != id) {
+                        if let Some(o) = p.node_mut(*m) {
+                            o.pos = [o.pos[0] + d[0], o.pos[1] + d[1]];
+                        }
+                    }
+                }
+            }
+            Drag::Group { id, grab } => {
+                if let (Some(q), Some(g)) = (ptr, p.group_mut(id)) {
+                    let w = (q - origin) / z - grab;
+                    let snap = !ui.input(|i| i.modifiers.alt);
+                    let s = |v: f32| if snap { (v / 12.0).round() * 12.0 } else { v };
+                    g.pos = [s(w.x), s(w.y)];
                 }
             }
             _ => {}
@@ -312,9 +426,26 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
         Drag::Wire { node, port, out, ty } => Some((*node, port.clone(), *out, *ty)),
         _ => None,
     };
+    let band = match (&st.drag, ptr) {
+        (Drag::Band { from }, Some(q)) => Some(Rect::from_two_pos(*from, q)),
+        _ => None,
+    };
     if resp.drag_stopped() {
         match std::mem::take(&mut st.drag) {
-            Drag::Node { .. } => {
+            Drag::Band { from } => {
+                if let Some(q) = ptr {
+                    let r = Rect::from_two_pos(from, q);
+                    for (_, id, g) in &geos {
+                        if r.intersects(g.rect) {
+                            st.multi.insert(*id);
+                        }
+                    }
+                    if st.selected.is_none() {
+                        st.selected = st.multi.iter().next().copied();
+                    }
+                }
+            }
+            Drag::Node { .. } | Drag::Group { .. } => {
                 if let Some(b) = st.drag_before.take() {
                     if b != *p {
                         out.changed = true;
@@ -323,7 +454,10 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                 }
             }
             Drag::Wire { node, port, out: from_out, ty } => {
-                let target = ptr.and_then(port_at);
+                let target = ptr.and_then(port_at).map(|(i, q, o, t, c)| {
+                    let (i, q) = resolve(p, i, &q);
+                    (i, q, o, t, c)
+                });
                 match target {
                     Some((id2, port2, out2, _, _)) if out2 != from_out => {
                         if from_out {
@@ -346,12 +480,33 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
 
     // Clicks.
     if resp.clicked() {
-        st.selected = ptr.and_then(node_at);
+        let hit = ptr.and_then(node_at);
+        if shift {
+            // Shift-click: add a box to the picked ones, or take it out.
+            if let Some(id) = hit.filter(|id| p.node(*id).is_some()) {
+                if let Some(s0) = st.selected.filter(|s0| p.node(*s0).is_some()) {
+                    st.multi.insert(s0);
+                }
+                if !st.multi.insert(id) {
+                    st.multi.remove(&id);
+                }
+                st.selected = Some(id);
+            }
+        } else {
+            st.selected = hit;
+            st.multi.clear();
+        }
         st.finder = None;
     }
-    if resp.double_clicked() {
+    // A quick second Shift-click is picking, not a double-click.
+    if resp.double_clicked() && !shift {
         if let Some(q) = ptr {
-            if let Some(id) = node_at(q) {
+            if let Some(g) = node_at(q).filter(|id| p.group(*id).is_some()) {
+                // Open the group: its boxes in place, the rest as before.
+                st.open = Some(g);
+                st.selected = None;
+                st.multi.clear();
+            } else if let Some(id) = node_at(q) {
                 st.edit = Some((id, EditWhat::Title, p.node(id).and_then(|n| n.title.clone()).unwrap_or_default()));
             } else {
                 st.finder = Some(Finder { at_screen: q, at_world: to_world(q), search: String::new(), wire: None, chosen: 0 });
@@ -366,8 +521,60 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     }
     let menu_node = st.selected;
     let menu_world = st.menu_world;
+    let picked: Vec<u64> = st.multi.iter().copied().chain(st.selected).filter(|i| p.node(*i).is_some()).collect::<BTreeSet<u64>>().into_iter().collect();
+    let open_name = open.and_then(|g| p.group(g)).map(|g| (g.id, g.name.clone()));
     resp.context_menu(|ui| {
         ui.set_min_width(190.0);
+        if let Some(g) = menu_node.and_then(|id| p.group(id)).cloned() {
+            ui.label(egui::RichText::new(format!("▣ {}", g.name)).strong());
+            ui.label(egui::RichText::new(format!("{} boxes inside", g.members.len())).small().color(style::DIM));
+            ui.separator();
+            if ui.button("▣  Open it (double-click)").clicked() {
+                st.open = Some(g.id);
+                ui.close_menu();
+            }
+            if ui.button("✎  Rename…").clicked() {
+                st.edit = Some((g.id, EditWhat::Title, g.name.clone()));
+                ui.close_menu();
+            }
+            if ui.button("☺  Icon or text in the middle…").clicked() {
+                st.edit = Some((g.id, EditWhat::Icon, g.icon.clone().unwrap_or_default()));
+                ui.close_menu();
+            }
+            if ui.button("🗒  Note…").clicked() {
+                st.edit = Some((g.id, EditWhat::Note, g.note.clone().unwrap_or_default()));
+                ui.close_menu();
+            }
+            ui.separator();
+            if ui.button("⇲  Take apart (keep the boxes)").clicked() {
+                acts.push(Act::TakeApart(g.id));
+                ui.close_menu();
+            }
+            if ui.button("🗑  Delete it with its boxes").clicked() {
+                acts.push(Act::RemoveGroup(g.id));
+                ui.close_menu();
+            }
+            return;
+        }
+        if picked.len() >= 2 && menu_node.is_some_and(|m| picked.contains(&m)) {
+            if ui.button(format!("▣  Make one box of these ({})   ⌘G", picked.len())).clicked() {
+                acts.push(Act::Group(picked.clone()));
+                ui.close_menu();
+            }
+            if ui.button(format!("🗑  Delete these ({})", picked.len())).clicked() {
+                acts.push(Act::RemoveMany(picked.clone()));
+                ui.close_menu();
+            }
+            ui.separator();
+        }
+        if let Some((gid, name)) = &open_name {
+            if ui.button(format!("▣  Close the group \"{name}\"   Esc")).clicked() {
+                st.open = None;
+                let _ = gid;
+                ui.close_menu();
+            }
+            ui.separator();
+        }
         match menu_node.and_then(|id| p.node(id).map(|n| (id, n.clone()))) {
             Some((id, n)) => {
                 let def_name = lib.get(&n.kind).map(|d| d.name.clone()).unwrap_or_default();
@@ -438,14 +645,22 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     // Keys (not while typing in a text box).
     let typing = ui.ctx().wants_keyboard_input();
     if hovered_canvas && !typing && st.finder.is_none() && st.edit.is_none() {
-        let (del, dup, space, fit) = ui.input(|i| (i.key_pressed(Key::Delete) || i.key_pressed(Key::Backspace), i.modifiers.command && i.key_pressed(Key::D), i.key_pressed(Key::Space), i.key_pressed(Key::F)));
-        if let Some(id) = st.selected {
+        let (del, dup, space, fit, group, esc) = ui.input(|i| (i.key_pressed(Key::Delete) || i.key_pressed(Key::Backspace), i.modifiers.command && i.key_pressed(Key::D), i.key_pressed(Key::Space), i.key_pressed(Key::F), i.modifiers.command && i.key_pressed(Key::G), i.key_pressed(Key::Escape)));
+        if del && picked.len() >= 2 {
+            acts.push(Act::RemoveMany(picked.clone()));
+        } else if let Some(id) = st.selected {
             if del {
-                acts.push(Act::Remove(id));
+                acts.push(if p.group(id).is_some() { Act::RemoveGroup(id) } else { Act::Remove(id) });
             }
-            if dup {
+            if dup && p.node(id).is_some() {
                 acts.push(Act::Duplicate(id));
             }
+        }
+        if group && picked.len() >= 2 {
+            acts.push(Act::Group(picked.clone()));
+        }
+        if esc && st.open.is_some() {
+            st.open = None;
         }
         if space {
             if let Some(q) = ptr {
@@ -461,9 +676,16 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     let mut shapes: Vec<Shape> = Vec::new();
     let mut pills: Vec<(Pos2, String, Color32)> = Vec::new();
     for w in &p.wires {
-        let (Some(a), Some(b)) = (geo_of(w.from), geo_of(w.to)) else { continue };
-        let Some((pa, pdef)) = a.outs.iter().find(|(_, d)| d.id == w.output) else { continue };
-        let Some((pb, _)) = b.ins.iter().find(|(_, d)| d.id == w.input) else { continue };
+        // A wire inside a closed group is not seen; one crossing its edge
+        // ends on the group's port.
+        let (fa, fo) = shown(p, open, w.from, &w.output);
+        let (tb, ti) = shown(p, open, w.to, &w.input);
+        if fa == tb && p.group(fa).is_some() {
+            continue;
+        }
+        let (Some(a), Some(b)) = (geo_of(fa), geo_of(tb)) else { continue };
+        let Some((pa, pdef)) = a.outs.iter().find(|(_, d)| d.id == fo) else { continue };
+        let Some((pb, _)) = b.ins.iter().find(|(_, d)| d.id == ti) else { continue };
         let col = style::type_colour(pdef.ty);
         let pts = bezier(*pa, *pb, z);
         let hot = live.ran.get(&w.from).is_some_and(|t| live.time - t < 0.4);
@@ -481,22 +703,46 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
         }
     }
     if let (Some((node, port, from_out, ty)), Some(q)) = (&wire_in_hand, ptr) {
-        if let Some(g) = geo_of(*node) {
+        let (snode, sport) = shown(p, open, *node, port);
+        if let Some(g) = geo_of(snode) {
             let list = if *from_out { &g.outs } else { &g.ins };
-            if let Some((c, _)) = list.iter().find(|(_, d)| d.id == *port) {
+            if let Some((c, _)) = list.iter().find(|(_, d)| d.id == sport) {
                 let pts = if *from_out { bezier(*c, q, z) } else { bezier(q, *c, z) };
                 shapes.push(Shape::CubicBezier(egui::epaint::CubicBezierShape::from_points_stroke(pts, false, Color32::TRANSPARENT, Stroke::new(2.4 * z.max(0.6), style::type_colour(*ty)))));
             }
         }
     }
+    // The open group: a frame round its boxes, its name on top.
+    if let Some(g) = open.and_then(|g| p.group(g)) {
+        let mut bb = Rect::NOTHING;
+        for (_, id, gm) in &geos {
+            if g.members.contains(id) {
+                bb = bb.union(gm.rect);
+            }
+        }
+        if bb.is_positive() {
+            let fr = bb.expand(18.0 * z);
+            painter.rect(fr, Rounding::same(12.0 * z), Color32::from_rgba_unmultiplied(120, 140, 200, 18), Stroke::new(1.5_f32, Color32::from_rgb(120, 140, 200)));
+            painter.text(fr.left_top() + vec2(10.0 * z, -4.0 * z), Align2::LEFT_BOTTOM, format!("▣ {}   (Esc closes it)", g.name), FontId::proportional(13.0 * z.clamp(0.8, 1.2)), Color32::from_rgb(160, 175, 225));
+        }
+    }
     painter.extend(shapes);
+    if let Some(b) = band {
+        painter.rect(b, Rounding::same(3.0), Color32::from_rgba_unmultiplied(120, 160, 255, 25), Stroke::new(1.0_f32, Color32::from_rgb(120, 160, 255)));
+    }
 
     // Boxes.
+    out.drawn = geos.iter().map(|(_, id, g)| (*id, g.rect)).chain(ggeos.iter().map(|(id, g)| (*id, g.rect))).collect();
     let hovered_node = ptr.and_then(node_at);
     for (i, _, g) in &geos {
         let Some(n) = p.nodes.get(*i) else { continue };
         let Some(d) = lib.get(&n.kind) else { continue };
-        draw_box(&painter, n, d, g, z, st.selected == Some(n.id), hovered_node == Some(n.id), live, names, p, wire_in_hand.as_ref());
+        draw_box(&painter, n, d, g, z, st.selected == Some(n.id) || st.multi.contains(&n.id), hovered_node == Some(n.id), live, names, p, wire_in_hand.as_ref());
+    }
+    for (gid, g) in &ggeos {
+        if let Some(grp) = p.group(*gid) {
+            draw_group(&painter, grp, g, z, st.selected == Some(*gid), hovered_node == Some(*gid), live, wire_in_hand.as_ref());
+        }
     }
 
     // Values on the wires, above everything.
@@ -545,6 +791,42 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                     }
                 }
                 Act::ClearWires(id) => p.wires.retain(|w| w.from != id && w.to != id),
+                Act::Group(ids) => match p.make_group(&ids, "Group") {
+                    Ok(g) => {
+                        st.selected = Some(g);
+                        st.multi.clear();
+                        // The name box starts empty (empty keeps "Group").
+                        st.edit = Some((g, EditWhat::Title, String::new()));
+                    }
+                    Err(e) => out.message = Some(e),
+                },
+                Act::TakeApart(g) => {
+                    if let Some(gr) = p.take_apart(g) {
+                        st.multi = gr.members.into_iter().collect();
+                        st.selected = st.multi.iter().next().copied();
+                    }
+                    if st.open == Some(g) {
+                        st.open = None;
+                    }
+                }
+                Act::RemoveGroup(g) => {
+                    if let Some(gr) = p.take_apart(g) {
+                        for m in gr.members {
+                            p.remove(m);
+                        }
+                    }
+                    st.selected = None;
+                    if st.open == Some(g) {
+                        st.open = None;
+                    }
+                }
+                Act::RemoveMany(ids) => {
+                    for id in ids {
+                        p.remove(id);
+                    }
+                    st.selected = None;
+                    st.multi.clear();
+                }
                 Act::Duplicate(id) => {
                     if let Some(n) = p.node(id).cloned() {
                         let nid = p.add(lib, &n.kind, [n.pos[0] + 24.0, n.pos[1] + 24.0]);
@@ -671,6 +953,65 @@ fn draw_box(painter: &egui::Painter, n: &Node, d: &BoxDef, g: &Geo, z: f32, pick
     }
 }
 
+/// A closed group's box: a stacked look (it holds boxes), its name, how
+/// many boxes, its icon, and its edge ports; it glows while any of its
+/// boxes runs.
+#[allow(clippy::too_many_arguments)]
+fn draw_group(painter: &egui::Painter, grp: &Group, g: &Geo, z: f32, picked: bool, hovered: bool, live: &Live, wire: Option<&(u64, String, bool, Type)>) {
+    let r = g.rect;
+    let col = Color32::from_rgb(120, 140, 200);
+    let round = Rounding::same(style::ROUND * 1.3 * z);
+    // Two cards behind: it stands for several boxes.
+    for k in [2.0, 1.0] {
+        painter.rect(r.translate(vec2(5.0, 5.0) * k * z), round, style::BOX, Stroke::new(1.0_f32, style::BOX_EDGE));
+    }
+    painter.rect_filled(r, round, style::BOX);
+    let head = Rect::from_min_size(r.min, vec2(r.width(), HEAD * z));
+    painter.rect_filled(head, Rounding { nw: round.nw, ne: round.ne, sw: 0.0, se: 0.0 }, blend(col, style::BOX, 0.35));
+    painter.line_segment([pos2(head.min.x + 4.0 * z, head.max.y), pos2(head.max.x - 4.0 * z, head.max.y)], Stroke::new(2.0 * z, col));
+    let fs = 13.0 * z;
+    painter.text(head.left_center() + vec2(10.0 * z, 0.0), Align2::LEFT_CENTER, "▣", FontId::proportional(fs), col);
+    painter.text(head.left_center() + vec2(28.0 * z, 0.0), Align2::LEFT_CENTER, short(&grp.name, 22), FontId::proportional(fs), style::TEXT);
+    if let (Some(ir), Some(icon)) = (g.icon, grp.icon.as_deref()) {
+        painter.rect_filled(ir.shrink2(vec2(8.0 * z, 5.0 * z)), Rounding::same(6.0 * z), Color32::from_black_alpha(40));
+        let size = if icon.chars().count() <= 2 { 28.0 } else { 17.0 };
+        painter.text(ir.center(), Align2::CENTER_CENTER, short(icon, 16), FontId::proportional(size * z), style::TEXT);
+    }
+    let small_font = FontId::proportional(11.5 * z);
+    let mut shapes = Vec::new();
+    // A row with a port on both sides gives each label half the width.
+    let both = |i: usize| i < g.ins.len() && i < g.outs.len();
+    for (i, (c, port)) in g.ins.iter().enumerate() {
+        let dim = wire.is_some_and(|(_, _, out, ty)| !*out || !ty.fits(port.ty));
+        style::port_dot(&mut shapes, *c, port.ty, DOT * z, true, dim);
+        painter.text(*c + vec2(10.0 * z, 0.0), Align2::LEFT_CENTER, short(&port.label, if both(i) { 18 } else { 38 }), small_font.clone(), style::DIM);
+    }
+    for (i, (c, port)) in g.outs.iter().enumerate() {
+        let dim = wire.is_some_and(|(_, _, out, ty)| *out || !port.ty.fits(*ty));
+        style::port_dot(&mut shapes, *c, port.ty, DOT * z, true, dim);
+        painter.text(*c - vec2(10.0 * z, 0.0), Align2::RIGHT_CENTER, short(&port.label, if both(i) { 18 } else { 38 }), small_font.clone(), style::DIM);
+    }
+    painter.extend(shapes);
+    painter.text(pos2(r.center().x, r.max.y - 9.0 * z), Align2::CENTER_CENTER, format!("{} boxes · double-click to open", grp.members.len()), FontId::proportional(10.5 * z), style::DIM);
+    let since = grp.members.iter().filter_map(|m| live.ran.get(m)).map(|t| live.time - t).fold(9.0, f64::min);
+    let (w, c) = if picked {
+        (2.2, style::ACCENT)
+    } else if since < 0.35 {
+        (2.2, style::RAN.gamma_multiply((1.0 - since / 0.35) as f32 * 0.8 + 0.2))
+    } else if hovered {
+        (1.6, Color32::from_rgb(140, 155, 210))
+    } else {
+        (1.4, col)
+    };
+    painter.rect_stroke(r, round, Stroke::new(w * z.max(0.7), c));
+    if let Some(note) = grp.note.as_deref().filter(|s| !s.trim().is_empty()) {
+        let galley = painter.layout(note.to_string(), FontId::proportional(11.5 * z), Color32::from_rgb(200, 190, 140), r.width() - 8.0 * z);
+        let at = pos2(r.min.x + 4.0 * z, r.max.y + 14.0 * z);
+        painter.rect_filled(Rect::from_min_size(at - vec2(4.0, 3.0) * z, galley.size() + vec2(8.0, 6.0) * z), Rounding::same(4.0 * z), Color32::from_rgba_unmultiplied(70, 64, 40, 150));
+        painter.galley(at, galley, Color32::WHITE);
+    }
+}
+
 fn blend(a: Color32, b: Color32, t: f32) -> Color32 {
     let m = |x: u8, y: u8| (x as f32 * t + y as f32 * (1.0 - t)) as u8;
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
@@ -765,7 +1106,9 @@ fn finder(ui: &mut Ui, st: &mut CanvasState, _p: &Patch, lib: &Library, acts: &m
 
 fn edit_window(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, out: &mut Out) {
     let Some((id, what, text)) = st.edit.as_mut() else { return };
+    let group = p.group(*id).is_some();
     let title = match what {
+        EditWhat::Title if group => "Name the group",
         EditWhat::Title => "Rename the box",
         EditWhat::Icon => "Icon or text in the middle",
         EditWhat::Note => "A note under the box",
@@ -792,7 +1135,13 @@ fn edit_window(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, out: &mut Out) 
         if ok {
             let before = p.clone();
             let v = Some(text.trim().to_string()).filter(|s| !s.is_empty());
-            if let Some(n) = p.node_mut(*id) {
+            if let Some(g) = p.group_mut(*id) {
+                match what {
+                    EditWhat::Title => g.name = v.unwrap_or_else(|| "Group".into()),
+                    EditWhat::Icon => g.icon = v,
+                    EditWhat::Note => g.note = v,
+                }
+            } else if let Some(n) = p.node_mut(*id) {
                 match what {
                     EditWhat::Title => n.title = v,
                     EditWhat::Icon => n.icon = v,

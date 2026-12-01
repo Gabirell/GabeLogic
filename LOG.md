@@ -2,6 +2,34 @@
 
 Newest first. Each entry: what was done, what was measured, the commit.
 
+## 2026-11-30 (late night): 1.1, sub-patches
+
+Gabriel: "Continue until finishing v1. After that continue working with
+the next point in the roadmap" (ROADMAP 1: sub-patches).
+
+- `gabe-patch`: `Patch.groups` (`Group`: id from the boxes' count, name,
+  place, members, icon, note); `make_group`, `take_apart`, `group_of`,
+  `edge_ports` (the wires crossing a group's edge); a deleted box leaves
+  its group, a group of fewer than two goes. Written in the layout comment
+  as `@id group x y {…}` (older readers skip it: no box has that kind),
+  read back from it.
+- `gabe-patch-ui` canvas: Shift-click / Shift-drag band to pick several;
+  ⌘G or right-click → Make one box of these (name window starts empty);
+  closed groups drawn as one stacked box (edge ports named "box · port",
+  live values, glows when a box inside runs; 280 wide, labels sharing a
+  row get half each); wires into a group end on its ports and connect to
+  the real box; double-click opens (blue frame), Esc closes; right-click:
+  rename, icon, note, take apart, delete with boxes. A quick second
+  Shift-click is not a double-click. `Out.drawn` gives each box's place
+  (for a host's UI checks).
+- Example `live/grouped-lamp`; GUIDE "Sub-patches" with
+  `docs/shots/sub-patch.png`.
+- Measured: test `a_group_keeps_the_code_and_comes_back_from_it` (same
+  code, group back from the code warm and cold, edge ports, take apart,
+  fresh ids); `--check` 25/25; tests all pass. In Gabe Engine (synced):
+  UI checks 94/94, among them grouping by Shift-click + ⌘G, the code
+  unchanged, the lamp still breathing, double-click opens, Esc closes.
+
 ## 2026-11-30 (night): plugged into Gabe Engine
 
 Gabriel: "check GabeLogic and see if we can add it to the engine", then

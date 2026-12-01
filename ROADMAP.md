@@ -8,13 +8,14 @@ Ideas are never deleted: answered ones keep their answer.
 |---|---|---|
 | 0.1 | Engine read, Luau probe, plan | 2026-11-30 |
 | **1.0** | Patch model, patch ↔ Luau both ways, live Luau runtime, editor (canvas, inspector, code, stage, console), 99 boxes, 24 examples, guide | 2026-11-30 |
+| **1.1** | Inside Gabe Engine (its ✦ GabeLogic tab); **sub-patches** (Shift-pick, ⌘G, one box with edge ports, open in place, take apart; kept in the layout comment, code unchanged); sandbox fix; smaller port circles | 2026-11-30 |
 
 ## Next
 
-1. **Sub-patches (macros).** Select boxes → *Make a box of these* → one
-   box with the ports you publish; open it to edit inside; take it apart
-   again. In Luau: a `local function`. The engine already has
-   `make_box` / `take_apart` to learn from.
+1. **Sub-patches (macros)** — **done in 1.1** as groups shown as one box
+   (the code is unchanged, so they cannot break a patch). Still to come:
+   a group inside a group; one group used in several places (a Luau
+   `local function` then, as first planned).
 2. **Plug into Gabe Engine** — **built 2026-11-30** on the engine's branch
    `luau-gabelogic` (see LOG.md): Luau by default, Lua 5.4 a build switch,
    the prelude helpers, `gabe-patch-ui` in the Logic workspace's GabeLogic

@@ -27,6 +27,6 @@ pub mod stage;
 pub mod types;
 
 pub use boxes::{BoxDef, Library, PortDef, Role};
-pub use patch::{Node, Patch, Wire};
+pub use patch::{EdgePort, Group, Node, Patch, Wire};
 pub use stage::{Stage, Thing};
 pub use types::Type;

@@ -50,6 +50,9 @@ struct LayoutEntry {
     title: Option<String>,
     icon: Option<String>,
     note: Option<String>,
+    /// A group's: its name and boxes.
+    name: Option<String>,
+    members: Option<Vec<u64>>,
 }
 
 enum Item {
@@ -91,7 +94,8 @@ pub fn read(text: &str, lib: &Library, names: Names, prev: Option<&Patch>) -> Re
                 let text = |k: &str| extra.get(k).and_then(|v| v.as_str()).map(str::to_string);
                 let values = extra.get("values").and_then(|v| serde_json::from_value(v.clone()).ok());
                 if let (Some(id), Some(kind), Some(x), Some(y)) = (id, kind, x, y) {
-                    layout.insert(id, LayoutEntry { kind, pos: [x, y], values, title: text("title"), icon: text("icon"), note: text("note") });
+                    let members = extra.get("members").and_then(|v| serde_json::from_value(v.clone()).ok());
+                    layout.insert(id, LayoutEntry { kind, pos: [x, y], values, title: text("title"), icon: text("icon"), note: text("note"), name: text("name"), members });
                 }
             }
             continue;
@@ -125,6 +129,18 @@ pub fn read(text: &str, lib: &Library, names: Names, prev: Option<&Patch>) -> Re
                     r.patch.node_mut(id).unwrap().values = v;
                 }
             }
+        }
+    }
+    // Groups (sub-patches), from the layout: their boxes that are still
+    // here; a group left with fewer than two goes.
+    for (id, e) in &r.layout {
+        if e.kind != luau_out::GROUP_KIND {
+            continue;
+        }
+        let members: Vec<u64> = e.members.clone().unwrap_or_default().into_iter().filter(|m| r.patch.node(*m).is_some() && r.patch.group_of(*m).is_none()).collect();
+        if members.len() >= 2 {
+            r.patch.groups.push(crate::patch::Group { id: *id, name: e.name.clone().unwrap_or_else(|| "Group".into()), pos: e.pos, members, icon: e.icon.clone(), note: e.note.clone() });
+            r.patch.next_id = r.patch.next_id.max(*id);
         }
     }
     let again = luau_out::compile(&r.patch, lib, names).unwrap_or_default();

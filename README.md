@@ -8,7 +8,7 @@ and the values shown on the wires as it runs. Each patch is readable
 It grows out of the Logic tab of [Gabe Engine](https://github.com/Gabirell/gabeengine)
 and will plug back into it.
 
-## Status: version 1.0 (2026-11-30)
+## Status: version 1.1 (2026-11-30): sub-patches; inside Gabe Engine
 
 ![GabeLogic](docs/shots/editor.png)
 

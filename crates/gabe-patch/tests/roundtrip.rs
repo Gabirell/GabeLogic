@@ -152,3 +152,43 @@ fn deleting_a_box_in_the_code_deletes_it() {
     let r = luau_in::read(&kept.join("\n"), &lib, &names, Some(&p)).unwrap();
     assert_eq!(r.patch.nodes.len(), p.nodes.len() - 1, "{}", kept.join("\n"));
 }
+
+/// Sub-patches: boxes made into one group keep the same code; the group
+/// (name, place, boxes, icon) goes through the code and back, also cold;
+/// its ports are the wires crossing its edge; taken apart, the boxes stay.
+#[test]
+fn a_group_keeps_the_code_and_comes_back_from_it() {
+    let lib = lib();
+    let (mut p, s) = door();
+    let names = |id: u64| s.name_of(id);
+    let before = luau_out::compile(&p, &lib, &names).unwrap();
+    // The two turns and the sound: what the door does.
+    let members: Vec<u64> = p.nodes.iter().filter(|n| n.kind != "gets_near").map(|n| n.id).collect();
+    assert!(members.len() >= 2);
+    let g = p.make_group(&members, "Swing").unwrap();
+    p.group_mut(g).unwrap().icon = Some("🚪".into());
+    assert!(p.make_group(&members, "Again").is_err(), "a box in two groups");
+    let text = luau_out::compile(&p, &lib, &names).unwrap();
+    let code = |t: &str| t.split("--[[ GabeLogic layout").next().unwrap().to_string();
+    assert_eq!(code(&text), code(&before), "grouping changed the code");
+    assert!(text.contains("group"), "{text}");
+    for prev in [Some(&p), None] {
+        let r = luau_in::read(&text, &lib, &names, prev).unwrap();
+        assert!(r.exact, "not exact");
+        assert_eq!(r.patch.groups, p.groups, "the group did not come back");
+    }
+    // Its ports: the wires from Gets near (outside) into its boxes.
+    let (ins, outs) = p.edge_ports(g);
+    assert!(!ins.is_empty() && outs.is_empty(), "{ins:?} {outs:?}");
+    // A new box takes a fresh id, never the group's.
+    let n = p.add(&lib, "log", [0.0, 0.0]);
+    assert_ne!(n, g);
+    // Taken apart: the group goes, every box stays.
+    let count = p.nodes.len();
+    p.take_apart(g).unwrap();
+    assert!(p.groups.is_empty() && p.nodes.len() == count);
+    // A group whose boxes are deleted down to one goes too.
+    let g2 = p.make_group(&members[..2], "Two").unwrap();
+    p.remove(members[0]);
+    assert!(p.group(g2).is_none());
+}

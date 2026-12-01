@@ -50,6 +50,44 @@ pub struct Wire {
     pub input: String,
 }
 
+/// A sub-patch (Quartz Composer's macro): boxes shown as one box. The
+/// boxes stay in the patch as they are, so the code a patch becomes is the
+/// same grouped or not; the group only says how the canvas shows them.
+/// Closed, its members hide behind one box whose ports are the wires that
+/// cross its edge; opened, they are edited in place; taken apart, it goes
+/// and they stay. Saved in the code's layout comment.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Group {
+    /// Its own id, from the same count as the boxes' (never one of theirs).
+    pub id: u64,
+    pub name: String,
+    pub pos: [f32; 2],
+    pub members: Vec<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+/// A port on a closed group's edge: a wire between one of its boxes and a
+/// box outside (`member`'s `port`), shown as the group's own.
+#[derive(Clone, Debug, PartialEq)]
+pub struct EdgePort {
+    pub member: u64,
+    pub port: String,
+}
+
+impl EdgePort {
+    /// How a group's port is named on the canvas: `member:port`.
+    pub fn key(&self) -> String {
+        format!("{}:{}", self.member, self.port)
+    }
+    pub fn from_key(k: &str) -> Option<EdgePort> {
+        let (m, p) = k.split_once(':')?;
+        Some(EdgePort { member: m.parse().ok()?, port: p.to_string() })
+    }
+}
+
 /// A patch: the logic of one thing on the stage.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Patch {
@@ -61,6 +99,9 @@ pub struct Patch {
     pub wires: Vec<Wire>,
     #[serde(default)]
     pub next_id: u64,
+    /// Boxes shown as one box (sub-patches).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<Group>,
 }
 
 impl Patch {
@@ -73,8 +114,80 @@ impl Patch {
     }
 
     fn fresh_id(&mut self) -> u64 {
-        self.next_id = self.next_id.max(self.nodes.iter().map(|n| n.id).max().unwrap_or(0)) + 1;
+        let top = self.nodes.iter().map(|n| n.id).chain(self.groups.iter().map(|g| g.id)).max().unwrap_or(0);
+        self.next_id = self.next_id.max(top) + 1;
         self.next_id
+    }
+
+    pub fn group(&self, id: u64) -> Option<&Group> {
+        self.groups.iter().find(|g| g.id == id)
+    }
+
+    pub fn group_mut(&mut self, id: u64) -> Option<&mut Group> {
+        self.groups.iter_mut().find(|g| g.id == id)
+    }
+
+    /// The group a box is in.
+    pub fn group_of(&self, node: u64) -> Option<&Group> {
+        self.groups.iter().find(|g| g.members.contains(&node))
+    }
+
+    /// Make one box of `members` (boxes not in a group yet): a group placed
+    /// where they were, named `name`. Its id.
+    pub fn make_group(&mut self, members: &[u64], name: &str) -> Result<u64, String> {
+        let mut ms: Vec<u64> = members.iter().copied().filter(|m| self.node(*m).is_some()).collect();
+        ms.sort();
+        ms.dedup();
+        if ms.len() < 2 {
+            return Err("pick two boxes or more (Shift-click, or Shift-drag round them)".into());
+        }
+        if let Some(m) = ms.iter().find(|m| self.group_of(**m).is_some()) {
+            return Err(format!("box {m} is in a group already: take that one apart first"));
+        }
+        let (mut x, mut y) = (f32::MAX, f32::MAX);
+        for m in &ms {
+            let n = self.node(*m).unwrap();
+            x = x.min(n.pos[0]);
+            y = y.min(n.pos[1]);
+        }
+        let id = self.fresh_id();
+        let name = if name.trim().is_empty() { "Group".to_string() } else { name.trim().to_string() };
+        self.groups.push(Group { id, name, pos: [x, y], members: ms, icon: None, note: None });
+        Ok(id)
+    }
+
+    /// Take a group apart: it goes, its boxes stay where they are.
+    pub fn take_apart(&mut self, id: u64) -> Option<Group> {
+        let i = self.groups.iter().position(|g| g.id == id)?;
+        Some(self.groups.remove(i))
+    }
+
+    /// A group's ports: the wires crossing its edge, inputs (into one of
+    /// its boxes from outside) then outputs (from one of its boxes to
+    /// outside), each once, in the order of the boxes.
+    pub fn edge_ports(&self, id: u64) -> (Vec<EdgePort>, Vec<EdgePort>) {
+        let Some(g) = self.group(id) else { return (vec![], vec![]) };
+        let inside = |n: u64| g.members.contains(&n);
+        let mut ins: Vec<EdgePort> = Vec::new();
+        let mut outs: Vec<EdgePort> = Vec::new();
+        for w in &self.wires {
+            if inside(w.to) && !inside(w.from) {
+                let e = EdgePort { member: w.to, port: w.input.clone() };
+                if !ins.contains(&e) {
+                    ins.push(e);
+                }
+            }
+            if inside(w.from) && !inside(w.to) {
+                let e = EdgePort { member: w.from, port: w.output.clone() };
+                if !outs.contains(&e) {
+                    outs.push(e);
+                }
+            }
+        }
+        let rank = |m: u64| g.members.iter().position(|x| *x == m).unwrap_or(0);
+        ins.sort_by_key(|e| rank(e.member));
+        outs.sort_by_key(|e| rank(e.member));
+        (ins, outs)
     }
 
     /// Add a box of kind `kind` at `pos`, its inputs holding their starting
@@ -95,6 +208,11 @@ impl Patch {
     pub fn remove(&mut self, id: u64) {
         self.nodes.retain(|n| n.id != id);
         self.wires.retain(|w| w.from != id && w.to != id);
+        // Out of its group; a group left with one box or none goes.
+        for g in &mut self.groups {
+            g.members.retain(|m| *m != id);
+        }
+        self.groups.retain(|g| g.members.len() >= 2);
     }
 
     /// The wire into an input, if any.

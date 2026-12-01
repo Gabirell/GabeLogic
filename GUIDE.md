@@ -158,6 +158,37 @@ box = {
 it; `{out:then}` (in actions and events) is where the next boxes go;
 `{id}` is the box's own number.
 
+## Sub-patches: several boxes as one (1.1)
+
+A group of boxes can become **one box**, as Quartz Composer's macro patches
+do: a patch stays readable as it grows.
+
+![The lamp's three colour boxes as one: Colour](docs/shots/sub-patch.png)
+
+1. **Pick the boxes**: Shift-click each, or hold Shift and drag a band
+   round them (picked boxes have a blue outline; drag one and the others
+   come with it).
+2. **⌘G** (Ctrl+G), or right-click one of them → **▣ Make one box of
+   these**. Type its name and press Enter (empty: "Group").
+3. The group is **one box with a stacked look**. Its ports are the wires
+   that cross its edge, named after their box and port (*Mix colours ·
+   amount of b*); wire to them as to any box, and they show their values
+   as the patch runs. It glows when any box inside runs.
+4. **Double-click** it to **open** it: its boxes show in place, in a blue
+   frame with its name; edit them as usual. **Esc** (or right-click →
+   *Close the group*) closes it.
+5. Right-click it: rename, icon, note, **⇲ Take apart** (the group goes,
+   the boxes stay), or delete it with its boxes.
+
+The code is **exactly the same** grouped or not: a group only says how the
+canvas shows its boxes. It is kept in the layout comment at the end of the
+code (`@20 group 240 470 {"name":"Colour","members":[3,4,5],…}`), so it
+comes back when the code is read again. Example: **Grouped lamp**
+(📁 → live/grouped-lamp).
+
+Not yet: a group inside a group, and using one group in several places
+(each group is its own boxes).
+
 ## Saving and importing
 
 - **💾 Save** writes the project folder: `stage.json` and one
@@ -179,13 +210,14 @@ gabelogic --project DIR --frames 100 --keys D:0-80 --select 3 \
 
 ## What this version does not do yet (plain)
 
-- **Sub-patches (macros)**, a group of boxes folded into one box, are not
-  in 1.0. They are the first item in [ROADMAP.md](ROADMAP.md).
+- **Sub-patches** are in 1.1 (above), but not inside one another, and a
+  group is not reused in several places (ROADMAP).
 - The stage is a **flat test stage**, seen from above. It has no physics,
   so *Is hit*, *Falls when hit* and *Limps when hit* never fire here (they
   do in Gabe Engine). Movements are only named in the Console.
-- GabeLogic is not inside Gabe Engine yet. The engine is only read from
-  here; how they join is planned in [PLAN.md](PLAN.md).
+- In Gabe Engine, GabeLogic is the Logic workspace's **✦ GabeLogic** tab
+  (engine branch `luau-gabelogic`, waiting to be tried before it goes into
+  the engine's main).
 - Code typed **in the middle of a box's own lines** (not between boxes)
   turns that whole box into a Lua code box. It still runs the same; it is
   just no longer separate boxes.

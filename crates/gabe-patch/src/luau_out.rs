@@ -41,6 +41,9 @@ pub const LAYOUT_START: &str = "--[[ GabeLogic layout: where each box sits on th
 pub const WAITS_COMMENT: &str = "-- Waits come due, moves over time";
 pub const WAITS_LINE: &str = "gabe.run_timers(self)";
 pub const LOOSE_START: &str = "-- Not wired into anything yet:";
+/// The kind written for a group (sub-patch) in the layout comment; no box
+/// has it, so older readers skip the line.
+pub const GROUP_KIND: &str = "group";
 
 /// The `local` a value box is written as: `distance_to_3`.
 pub fn local_name(def: &BoxDef, id: u64) -> String {
@@ -284,6 +287,21 @@ fn write(p: &Patch, lib: &Library, names: Names, traced: bool) -> Result<String,
             }
             out.push_str(&line);
             out.push('\n');
+        }
+        // Groups (sub-patches): `@id group x y {name, members, icon, note}`.
+        let mut groups: Vec<&crate::patch::Group> = p.groups.iter().collect();
+        groups.sort_by_key(|g| g.id);
+        for g in groups {
+            let mut extra = serde_json::Map::new();
+            extra.insert("name".into(), g.name.clone().into());
+            extra.insert("members".into(), serde_json::to_value(&g.members).unwrap_or_default());
+            if let Some(i) = &g.icon {
+                extra.insert("icon".into(), i.clone().into());
+            }
+            if let Some(t) = &g.note {
+                extra.insert("note".into(), t.clone().into());
+            }
+            out.push_str(&format!("@{} {GROUP_KIND} {} {} {}\n", g.id, num(g.pos[0]), num(g.pos[1]), serde_json::Value::Object(extra).to_string().replace("]]", "] ]")));
         }
         out.push_str("]]\n");
     }
