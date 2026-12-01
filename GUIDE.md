@@ -160,6 +160,26 @@ box = {
 it; `{out:then}` (in actions and events) is where the next boxes go;
 `{id}` is the box's own number.
 
+## Comment frames (1.3)
+
+![Two comment frames on the Breathing lamp](docs/shots/frames.png)
+
+A **frame** is a coloured area with a title behind some boxes, saying
+what that part of the patch is for (Quartz Composer's notes, Blender's
+frames). Only looks: the code is the same with or without it.
+
+- **Make one:** pick boxes (click, Shift-click, or Shift-drag a band) and
+  press **⌘J** (Ctrl+J; Blender's "join in new frame"), or right-click one
+  → *Put a frame round these*. Right-click the empty canvas → *Add a frame
+  here*. Type its title and press Enter.
+- **Move it:** drag its title bar; the boxes inside it go with it.
+- **Resize it:** drag its bottom-right corner.
+- **Rename it:** double-click its title. **Colour** or **delete** it (the
+  boxes stay): right-click it.
+- Saved in the code's layout comment (`@id frame x y {w, h, title,
+  colour}`), so a file written by an older GabeLogic still reads, and a
+  newer one simply keeps it.
+
 ## Time, memory, lists, mouse and gamepad (1.2)
 
 ![Click and count: a traffic light made of Once, after → Again and again → One after another](docs/shots/click-and-count.png)
@@ -251,6 +271,8 @@ gabelogic --project DIR --frames 100 --keys D:0-80 --select 3 \
 - The stage is a **flat test stage**, seen from above. It has no physics,
   so *Is hit*, *Falls when hit* and *Limps when hit* never fire here (they
   do in Gabe Engine). Movements are only named in the Console.
+- A frame does not hold boxes: moving one takes the boxes whose middle is
+  inside it at that moment.
 - A list typed into a box cannot hold an item with a comma in it (write
   that list in the code, or build it with *Add to remembered list*).
 - The gamepad was not tried with a real pad while 1.2 was made: the logic

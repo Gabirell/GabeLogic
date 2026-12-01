@@ -44,6 +44,8 @@ pub const LOOSE_START: &str = "-- Not wired into anything yet:";
 /// The kind written for a group (sub-patch) in the layout comment; no box
 /// has it, so older readers skip the line.
 pub const GROUP_KIND: &str = "group";
+/// A comment frame's line in the layout comment: `@id frame x y {w, h, title, colour}`.
+pub const FRAME_KIND: &str = "frame";
 
 /// The `local` a value box is written as: `distance_to_3`.
 pub fn local_name(def: &BoxDef, id: u64) -> String {
@@ -324,6 +326,13 @@ fn write(p: &Patch, lib: &Library, names: Names, traced: bool) -> Result<String,
                 extra.insert("note".into(), t.clone().into());
             }
             out.push_str(&format!("@{} {GROUP_KIND} {} {} {}\n", g.id, num(g.pos[0]), num(g.pos[1]), serde_json::Value::Object(extra).to_string().replace("]]", "] ]")));
+        }
+        // Comment frames: `@id frame x y {w, h, title, colour}`.
+        let mut frames: Vec<&crate::patch::Frame> = p.frames.iter().collect();
+        frames.sort_by_key(|f| f.id);
+        for f in frames {
+            let extra = serde_json::json!({"w": num(f.size[0]), "h": num(f.size[1]), "title": f.title, "colour": f.colour});
+            out.push_str(&format!("@{} {FRAME_KIND} {} {} {}\n", f.id, num(f.pos[0]), num(f.pos[1]), extra.to_string().replace("]]", "] ]")));
         }
         out.push_str("]]\n");
     }

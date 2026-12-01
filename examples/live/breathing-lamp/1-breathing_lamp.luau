@@ -24,4 +24,6 @@ end
 @6 set_colour 520 60 {"icon":"💡"}
 @7 set_size 780 60
 @8 map_range 520 260
+@9 frame -24 368 {"colour":[90,190,120],"h":"340","title":"Two colours, mixed by the breath","w":"528"}
+@10 frame 496 8 {"colour":[230,140,70],"h":"226","title":"What it changes on the lamp","w":"508"}
 ]]

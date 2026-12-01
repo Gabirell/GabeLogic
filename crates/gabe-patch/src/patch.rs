@@ -102,7 +102,31 @@ pub struct Patch {
     /// Boxes shown as one box (sub-patches).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub groups: Vec<Group>,
+    /// Comment frames: coloured areas with a title behind boxes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub frames: Vec<Frame>,
 }
+
+/// A comment frame (Quartz Composer's notes): a coloured area with a title,
+/// drawn behind the boxes, saying what a part of the patch is for. Only
+/// looks: the code is the same with or without it. Moving it moves the
+/// boxes inside it. Saved in the code's layout comment.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Frame {
+    /// From the same count as the boxes' and groups' ids.
+    pub id: u64,
+    pub title: String,
+    /// Top-left corner and size, in canvas units (as boxes' places).
+    pub pos: [f32; 2],
+    pub size: [f32; 2],
+    pub colour: [u8; 3],
+}
+
+/// The smallest a frame can be made.
+pub const FRAME_MIN: [f32; 2] = [140.0, 70.0];
+
+/// The colours offered for frames (any red, green, blue is kept).
+pub const FRAME_COLOURS: [(&str, [u8; 3]); 6] = [("Blue", [90, 140, 230]), ("Green", [90, 190, 120]), ("Yellow", [220, 190, 80]), ("Orange", [230, 140, 70]), ("Red", [220, 90, 90]), ("Purple", [170, 120, 230])];
 
 impl Patch {
     pub fn node(&self, id: u64) -> Option<&Node> {
@@ -114,9 +138,28 @@ impl Patch {
     }
 
     fn fresh_id(&mut self) -> u64 {
-        let top = self.nodes.iter().map(|n| n.id).chain(self.groups.iter().map(|g| g.id)).max().unwrap_or(0);
+        let top = self.nodes.iter().map(|n| n.id).chain(self.groups.iter().map(|g| g.id)).chain(self.frames.iter().map(|f| f.id)).max().unwrap_or(0);
         self.next_id = self.next_id.max(top) + 1;
         self.next_id
+    }
+
+    pub fn frame(&self, id: u64) -> Option<&Frame> {
+        self.frames.iter().find(|f| f.id == id)
+    }
+
+    pub fn frame_mut(&mut self, id: u64) -> Option<&mut Frame> {
+        self.frames.iter_mut().find(|f| f.id == id)
+    }
+
+    /// A new frame; its id.
+    pub fn add_frame(&mut self, title: &str, pos: [f32; 2], size: [f32; 2], colour: [u8; 3]) -> u64 {
+        let id = self.fresh_id();
+        self.frames.push(Frame { id, title: title.to_string(), pos, size: [size[0].max(FRAME_MIN[0]), size[1].max(FRAME_MIN[1])], colour });
+        id
+    }
+
+    pub fn remove_frame(&mut self, id: u64) {
+        self.frames.retain(|f| f.id != id);
     }
 
     pub fn group(&self, id: u64) -> Option<&Group> {

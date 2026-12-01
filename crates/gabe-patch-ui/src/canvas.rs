@@ -53,6 +53,10 @@ enum Drag {
     /// Shift-drag on the canvas: a band picking the boxes inside it.
     Band { from: Pos2 },
     Node { id: u64, grab: Vec2 },
+    /// A comment frame moved by its title bar, with the boxes inside it.
+    Frame { id: u64, grab: Vec2, boxes: Vec<u64> },
+    /// A comment frame resized by its corner.
+    FrameSize { id: u64 },
     Wire { node: u64, port: String, out: bool, ty: Type },
 }
 
@@ -96,11 +100,13 @@ pub struct CanvasState {
     pub multi: BTreeSet<u64>,
     /// The group open for editing (its boxes shown in place).
     pub open: Option<u64>,
+    /// The comment frame a right-click was on.
+    menu_frame: Option<u64>,
 }
 
 impl Default for CanvasState {
     fn default() -> Self {
-        CanvasState { offset: vec2(60.0, 60.0), zoom: 1.0, selected: None, drag: Drag::None, drag_before: None, finder: None, edit: None, menu_world: [0.0, 0.0], fit: true, fit_frames: 0, multi: BTreeSet::new(), open: None }
+        CanvasState { offset: vec2(60.0, 60.0), zoom: 1.0, selected: None, drag: Drag::None, drag_before: None, finder: None, edit: None, menu_world: [0.0, 0.0], fit: true, fit_frames: 0, multi: BTreeSet::new(), open: None, menu_frame: None }
     }
 }
 
@@ -189,7 +195,24 @@ enum Act {
     RemoveGroup(u64),
     /// Delete several boxes.
     RemoveMany(Vec<u64>),
+    /// A comment frame round these boxes.
+    FrameAround(Vec<u64>),
+    /// A comment frame at this place on the canvas.
+    AddFrame([f32; 2]),
+    RemoveFrame(u64),
+    FrameColour(u64, [u8; 3]),
 }
+
+/// Where on a comment frame the pointer is.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum FrameHit {
+    Bar,
+    Corner,
+    Body,
+}
+
+/// A comment frame's title bar height at zoom 1.
+const FRAME_BAR: f32 = 28.0;
 
 /// The real box and port behind a port shown on the canvas: a closed
 /// group's port is one of its boxes'.
@@ -265,6 +288,9 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                 bb = bb.union(geo(n, d, Pos2::ZERO, 1.0).rect);
             }
         }
+        for f in &p.frames {
+            bb = bb.union(Rect::from_min_size(pos2(f.pos[0], f.pos[1]), vec2(f.size[0], f.size[1])));
+        }
         let margin = 50.0;
         let z = ((rect.width() - margin * 2.0) / bb.width().max(1.0)).min((rect.height() - margin * 2.0) / bb.height().max(1.0)).clamp(0.35, 1.25);
         st.zoom = z;
@@ -307,6 +333,42 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
             y += step;
         }
         painter.extend(shapes);
+    }
+
+    // Comment frames, behind everything else: a tinted area, a title bar
+    // (drag it: the frame and the boxes inside move), a corner to resize.
+    let frames: Vec<(u64, Rect)> = p.frames.iter().map(|f| (f.id, Rect::from_min_size(origin + vec2(f.pos[0], f.pos[1]) * z, vec2(f.size[0], f.size[1]) * z))).collect();
+    let fbar = FRAME_BAR * z;
+    let corner = 16.0 * z.max(0.7);
+    let frame_hit = |q: Pos2| -> Option<(u64, FrameHit)> {
+        for (id, r) in frames.iter().rev() {
+            if !r.expand(3.0).contains(q) {
+                continue;
+            }
+            if Rect::from_min_max(r.max - vec2(corner, corner), r.max + vec2(3.0, 3.0)).contains(q) {
+                return Some((*id, FrameHit::Corner));
+            }
+            if q.y <= r.min.y + fbar {
+                return Some((*id, FrameHit::Bar));
+            }
+            return Some((*id, FrameHit::Body));
+        }
+        None
+    };
+    for f in &p.frames {
+        let Some((_, r)) = frames.iter().find(|(id, _)| *id == f.id) else { continue };
+        let c = Color32::from_rgb(f.colour[0], f.colour[1], f.colour[2]);
+        let round = 10.0 * z;
+        // Mixed into the canvas colour here, not see-through: the same shade
+        // whichever renderer draws it (glow and wgpu blend differently).
+        painter.rect(*r, Rounding::same(round), blend(c, style::CANVAS, 0.07), Stroke::new(1.2_f32, blend(c, style::CANVAS, 0.55)));
+        let bar = Rect::from_min_size(r.min, vec2(r.width(), fbar));
+        painter.rect_filled(bar, Rounding { nw: round, ne: round, sw: 0.0, se: 0.0 }, blend(c, style::CANVAS, 0.22));
+        let (title, tc) = if f.title.trim().is_empty() { ("Frame (double-click to name it)".to_string(), style::DIM) } else { (f.title.clone(), blend(c, Color32::WHITE, 0.55)) };
+        painter.with_clip_rect(bar.shrink(4.0)).text(bar.left_center() + vec2(10.0 * z, 0.0), Align2::LEFT_CENTER, title, FontId::proportional(14.0 * z.clamp(0.7, 1.3)), tc);
+        for k in [0.35_f32, 0.65] {
+            painter.line_segment([r.max - vec2(corner * k, 3.0 * z), r.max - vec2(3.0 * z, corner * k)], Stroke::new(1.2_f32, c.gamma_multiply(0.8)));
+        }
     }
 
     // Boxes in drawing order: the picked one last (on top).
@@ -382,6 +444,17 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                 st.multi.clear();
             }
             st.selected = Some(id);
+        } else if let Some((fid, hit)) = frame_hit(press).filter(|(_, h)| *h != FrameHit::Body) {
+            st.drag_before = Some(p.clone());
+            if hit == FrameHit::Corner {
+                st.drag = Drag::FrameSize { id: fid };
+            } else if let (Some(f), Some((_, r))) = (p.frame(fid), frames.iter().find(|(id, _)| *id == fid)) {
+                // The boxes (and closed groups) whose middle is inside go with it.
+                let boxes = geos.iter().filter(|(_, _, g)| r.contains(g.rect.center())).map(|(_, id, _)| *id).chain(ggeos.iter().filter(|(_, g)| r.contains(g.rect.center())).map(|(id, _)| *id)).collect();
+                st.drag = Drag::Frame { id: fid, grab: (press - origin) / z - vec2(f.pos[0], f.pos[1]), boxes };
+            }
+            st.selected = None;
+            st.multi.clear();
         } else if shift {
             st.drag = Drag::Band { from: press };
         } else {
@@ -409,6 +482,31 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                             o.pos = [o.pos[0] + d[0], o.pos[1] + d[1]];
                         }
                     }
+                }
+            }
+            Drag::Frame { id, grab, boxes } => {
+                let snap = !ui.input(|i| i.modifiers.alt);
+                let s = |v: f32| if snap { (v / 12.0).round() * 12.0 } else { v };
+                if let (Some(q), Some(f)) = (ptr, p.frame_mut(id)) {
+                    let w = (q - origin) / z - grab;
+                    let old = f.pos;
+                    f.pos = [s(w.x), s(w.y)];
+                    let d = [f.pos[0] - old[0], f.pos[1] - old[1]];
+                    for b in boxes {
+                        if let Some(n) = p.node_mut(b) {
+                            n.pos = [n.pos[0] + d[0], n.pos[1] + d[1]];
+                        } else if let Some(g) = p.group_mut(b) {
+                            g.pos = [g.pos[0] + d[0], g.pos[1] + d[1]];
+                        }
+                    }
+                }
+            }
+            Drag::FrameSize { id } => {
+                let snap = !ui.input(|i| i.modifiers.alt);
+                let s = |v: f32| if snap { (v / 12.0).round() * 12.0 } else { v };
+                if let (Some(q), Some(f)) = (ptr, p.frame_mut(id)) {
+                    let w = (q - origin) / z;
+                    f.size = [s(w.x - f.pos[0]).max(gabe_patch::patch::FRAME_MIN[0]), s(w.y - f.pos[1]).max(gabe_patch::patch::FRAME_MIN[1])];
                 }
             }
             Drag::Group { id, grab } => {
@@ -445,7 +543,7 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                     }
                 }
             }
-            Drag::Node { .. } | Drag::Group { .. } => {
+            Drag::Node { .. } | Drag::Group { .. } | Drag::Frame { .. } | Drag::FrameSize { .. } => {
                 if let Some(b) = st.drag_before.take() {
                     if b != *p {
                         out.changed = true;
@@ -508,6 +606,8 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                 st.multi.clear();
             } else if let Some(id) = node_at(q) {
                 st.edit = Some((id, EditWhat::Title, p.node(id).and_then(|n| n.title.clone()).unwrap_or_default()));
+            } else if let Some((fid, FrameHit::Bar)) = frame_hit(q) {
+                st.edit = Some((fid, EditWhat::Title, p.frame(fid).map(|f| f.title.clone()).unwrap_or_default()));
             } else {
                 st.finder = Some(Finder { at_screen: q, at_world: to_world(q), search: String::new(), wire: None, chosen: 0 });
             }
@@ -517,14 +617,41 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
         if let Some(q) = ptr {
             st.menu_world = to_world(q);
             st.selected = node_at(q);
+            st.menu_frame = if st.selected.is_none() { frame_hit(q).map(|(f, _)| f) } else { None };
         }
     }
     let menu_node = st.selected;
+    let menu_frame = st.menu_frame.and_then(|f| p.frame(f)).cloned();
     let menu_world = st.menu_world;
     let picked: Vec<u64> = st.multi.iter().copied().chain(st.selected).filter(|i| p.node(*i).is_some()).collect::<BTreeSet<u64>>().into_iter().collect();
     let open_name = open.and_then(|g| p.group(g)).map(|g| (g.id, g.name.clone()));
     resp.context_menu(|ui| {
         ui.set_min_width(190.0);
+        if let (None, Some(f)) = (menu_node, &menu_frame) {
+            ui.label(egui::RichText::new(format!("▭ {}", if f.title.is_empty() { "Frame" } else { &f.title })).strong());
+            ui.label(egui::RichText::new("A note for people: the code is the same without it").small().color(style::DIM));
+            ui.separator();
+            if ui.button("✎  Name it…   (double-click its title)").clicked() {
+                st.edit = Some((f.id, EditWhat::Title, f.title.clone()));
+                ui.close_menu();
+            }
+            ui.horizontal(|ui| {
+                for (name, c) in gabe_patch::patch::FRAME_COLOURS {
+                    let (r, resp) = ui.allocate_exact_size(vec2(20.0, 20.0), Sense::click());
+                    ui.painter().rect(r, Rounding::same(4.0), Color32::from_rgb(c[0], c[1], c[2]), Stroke::new(if f.colour == c { 2.0_f32 } else { 0.0 }, Color32::WHITE));
+                    if resp.on_hover_text(name).clicked() {
+                        acts.push(Act::FrameColour(f.id, c));
+                        ui.close_menu();
+                    }
+                }
+            });
+            ui.separator();
+            if ui.button("🗑  Delete the frame (the boxes stay)").clicked() {
+                acts.push(Act::RemoveFrame(f.id));
+                ui.close_menu();
+            }
+            return;
+        }
         if let Some(g) = menu_node.and_then(|id| p.group(id)).cloned() {
             ui.label(egui::RichText::new(format!("▣ {}", g.name)).strong());
             ui.label(egui::RichText::new(format!("{} boxes inside", g.members.len())).small().color(style::DIM));
@@ -555,6 +682,12 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                 ui.close_menu();
             }
             return;
+        }
+        if !picked.is_empty() && menu_node.is_some_and(|m| picked.contains(&m)) {
+            if ui.button(format!("▭  Put a frame round {}   ⌘J", if picked.len() == 1 { "it".to_string() } else { format!("these ({})", picked.len()) })).clicked() {
+                acts.push(Act::FrameAround(picked.clone()));
+                ui.close_menu();
+            }
         }
         if picked.len() >= 2 && menu_node.is_some_and(|m| picked.contains(&m)) {
             if ui.button(format!("▣  Make one box of these ({})   ⌘G", picked.len())).clicked() {
@@ -634,6 +767,10 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                     st.finder = Some(Finder { at_screen: ui.min_rect().min, at_world: menu_world, search: String::new(), wire: None, chosen: 0 });
                     ui.close_menu();
                 }
+                if ui.button("▭  Add a frame here (a note for people)").clicked() {
+                    acts.push(Act::AddFrame(menu_world));
+                    ui.close_menu();
+                }
                 if ui.button("⤢  Show everything").clicked() {
                     st.fit = true;
                     ui.close_menu();
@@ -646,6 +783,10 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     let typing = ui.ctx().wants_keyboard_input();
     if hovered_canvas && !typing && st.finder.is_none() && st.edit.is_none() {
         let (del, dup, space, fit, group, esc) = ui.input(|i| (i.key_pressed(Key::Delete) || i.key_pressed(Key::Backspace), i.modifiers.command && i.key_pressed(Key::D), i.key_pressed(Key::Space), i.key_pressed(Key::F), i.modifiers.command && i.key_pressed(Key::G), i.key_pressed(Key::Escape)));
+        // ⌘J: a frame round the picked boxes (Blender's "join in new frame").
+        if ui.input(|i| i.modifiers.command && i.key_pressed(Key::J)) && !picked.is_empty() {
+            acts.push(Act::FrameAround(picked.clone()));
+        }
         if del && picked.len() >= 2 {
             acts.push(Act::RemoveMany(picked.clone()));
         } else if let Some(id) = st.selected {
@@ -732,7 +873,7 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     }
 
     // Boxes.
-    out.drawn = geos.iter().map(|(_, id, g)| (*id, g.rect)).chain(ggeos.iter().map(|(id, g)| (*id, g.rect))).collect();
+    out.drawn = geos.iter().map(|(_, id, g)| (*id, g.rect)).chain(ggeos.iter().map(|(id, g)| (*id, g.rect))).chain(frames.iter().map(|(id, r)| (*id, Rect::from_min_size(r.min, vec2(r.width(), fbar))))).collect();
     let hovered_node = ptr.and_then(node_at);
     for (i, _, g) in &geos {
         let Some(n) = p.nodes.get(*i) else { continue };
@@ -818,6 +959,31 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                     st.selected = None;
                     if st.open == Some(g) {
                         st.open = None;
+                    }
+                }
+                Act::FrameAround(ids) => {
+                    let mut bb = Rect::NOTHING;
+                    for id in &ids {
+                        if let Some(g) = geo_of(*id) {
+                            bb = bb.union(Rect::from_min_max(((g.rect.min - origin) / z).to_pos2(), ((g.rect.max - origin) / z).to_pos2()));
+                        }
+                    }
+                    if bb.is_positive() {
+                        let m = 24.0;
+                        let f = p.add_frame("", [bb.min.x - m, bb.min.y - m - FRAME_BAR], [bb.width() + m * 2.0, bb.height() + m * 2.0 + FRAME_BAR], gabe_patch::patch::FRAME_COLOURS[0].1);
+                        st.selected = None;
+                        st.multi.clear();
+                        st.edit = Some((f, EditWhat::Title, String::new()));
+                    }
+                }
+                Act::AddFrame(at) => {
+                    let f = p.add_frame("", at, [360.0, 220.0], gabe_patch::patch::FRAME_COLOURS[0].1);
+                    st.edit = Some((f, EditWhat::Title, String::new()));
+                }
+                Act::RemoveFrame(f) => p.remove_frame(f),
+                Act::FrameColour(f, c) => {
+                    if let Some(fr) = p.frame_mut(f) {
+                        fr.colour = c;
                     }
                 }
                 Act::RemoveMany(ids) => {
@@ -1107,7 +1273,9 @@ fn finder(ui: &mut Ui, st: &mut CanvasState, _p: &Patch, lib: &Library, acts: &m
 fn edit_window(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, out: &mut Out) {
     let Some((id, what, text)) = st.edit.as_mut() else { return };
     let group = p.group(*id).is_some();
+    let frame = p.frame(*id).is_some();
     let title = match what {
+        EditWhat::Title if frame => "Name the frame",
         EditWhat::Title if group => "Name the group",
         EditWhat::Title => "Rename the box",
         EditWhat::Icon => "Icon or text in the middle",
@@ -1118,6 +1286,7 @@ fn edit_window(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, out: &mut Out) 
         let te = if *what == EditWhat::Note { ui.add(egui::TextEdit::multiline(text).desired_rows(3).desired_width(320.0)) } else { ui.add(egui::TextEdit::singleline(text).desired_width(320.0)) };
         te.request_focus();
         ui.label(egui::RichText::new(match what {
+            EditWhat::Title if frame => "What this part of the patch is for (\"Opens the door\", \"Score\"). For people: the code ignores it.",
             EditWhat::Title => "Shown on the box and in its code marker. Empty: its own name again.",
             EditWhat::Icon => "An emoji or a short word, shown big in the box.",
             EditWhat::Note => "For people reading the patch; the code ignores it.",
@@ -1135,7 +1304,11 @@ fn edit_window(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, out: &mut Out) 
         if ok {
             let before = p.clone();
             let v = Some(text.trim().to_string()).filter(|s| !s.is_empty());
-            if let Some(g) = p.group_mut(*id) {
+            if let Some(f) = p.frame_mut(*id) {
+                if *what == EditWhat::Title {
+                    f.title = v.unwrap_or_default();
+                }
+            } else if let Some(g) = p.group_mut(*id) {
                 match what {
                     EditWhat::Title => g.name = v.unwrap_or_else(|| "Group".into()),
                     EditWhat::Icon => g.icon = v,

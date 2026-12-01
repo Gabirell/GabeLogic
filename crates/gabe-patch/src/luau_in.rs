@@ -53,6 +53,9 @@ struct LayoutEntry {
     /// A group's: its name and boxes.
     name: Option<String>,
     members: Option<Vec<u64>>,
+    /// A frame's: its size and colour (its title is `title`).
+    size: Option<[f32; 2]>,
+    colour: Option<[u8; 3]>,
 }
 
 enum Item {
@@ -95,7 +98,10 @@ pub fn read(text: &str, lib: &Library, names: Names, prev: Option<&Patch>) -> Re
                 let values = extra.get("values").and_then(|v| serde_json::from_value(v.clone()).ok());
                 if let (Some(id), Some(kind), Some(x), Some(y)) = (id, kind, x, y) {
                     let members = extra.get("members").and_then(|v| serde_json::from_value(v.clone()).ok());
-                    layout.insert(id, LayoutEntry { kind, pos: [x, y], values, title: text("title"), icon: text("icon"), note: text("note"), name: text("name"), members });
+                    let num = |k: &str| extra.get(k).and_then(|v| v.as_str().and_then(|s| s.parse::<f32>().ok()).or_else(|| v.as_f64().map(|f| f as f32)));
+                    let size = num("w").zip(num("h")).map(|(w, h)| [w, h]);
+                    let colour = extra.get("colour").and_then(|v| serde_json::from_value(v.clone()).ok());
+                    layout.insert(id, LayoutEntry { kind, pos: [x, y], values, title: text("title"), icon: text("icon"), note: text("note"), name: text("name"), members, size, colour });
                 }
             }
             continue;
@@ -140,6 +146,13 @@ pub fn read(text: &str, lib: &Library, names: Names, prev: Option<&Patch>) -> Re
         let members: Vec<u64> = e.members.clone().unwrap_or_default().into_iter().filter(|m| r.patch.node(*m).is_some() && r.patch.group_of(*m).is_none()).collect();
         if members.len() >= 2 {
             r.patch.groups.push(crate::patch::Group { id: *id, name: e.name.clone().unwrap_or_else(|| "Group".into()), pos: e.pos, members, icon: e.icon.clone(), note: e.note.clone() });
+            r.patch.next_id = r.patch.next_id.max(*id);
+        }
+    }
+    // Comment frames, from the layout.
+    for (id, e) in &r.layout {
+        if e.kind == luau_out::FRAME_KIND {
+            r.patch.frames.push(crate::patch::Frame { id: *id, title: e.title.clone().unwrap_or_default(), pos: e.pos, size: e.size.unwrap_or([320.0, 200.0]), colour: e.colour.unwrap_or([90, 140, 230]) });
             r.patch.next_id = r.patch.next_id.max(*id);
         }
     }

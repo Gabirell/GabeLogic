@@ -10,6 +10,7 @@ Ideas are never deleted: answered ones keep their answer.
 | **1.0** | Patch model, patch ↔ Luau both ways, live Luau runtime, editor (canvas, inspector, code, stage, console), 99 boxes, 24 examples, guide | 2026-11-30 |
 | **1.1** | Inside Gabe Engine (its ✨ GabeLogic tab); **sub-patches** (Shift-pick, ⌘G, one box with edge ports, open in place, take apart; kept in the layout comment, code unchanged); sandbox fix; smaller port circles | 2026-11-30 |
 | **1.2** | **More boxes** (ROADMAP 4): time (one after another, again and again, not too often, once after, timers), memory (remember, count up, each time the other, remembered lists), **lists** (a wire type of their own), weighted random pick, **mouse and gamepad** (the same as Gabe Engine's: Clicked, Mouse on it, Gamepad stick, buttons as keys); example click-and-count | 2026-12-01 |
+| **1.3** | **Comment frames** (ROADMAP 5): coloured areas with a title behind boxes; ⌘J or right-click to make one round picked boxes; title bar drags it with its boxes, corner resizes, colours; kept in the layout comment; example breathing-lamp has two | 2026-12-01 |
 
 ## Next
 
@@ -31,7 +32,7 @@ Ideas are never deleted: answered ones keep their answer.
    **Done in 1.2.** Still open: lists of colours or vectors typed in a
    box; a real gamepad tried by hand.
 5. **Comment frames**: coloured areas behind a group of boxes with a
-   title (Quartz Composer's notes).
+   title (Quartz Composer's notes). **Done in 1.3.**
 6. **Search inside the code** and click a marker to pick its box.
 7. **Box files written from the editor** ("Save this box as…").
 

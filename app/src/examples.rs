@@ -102,6 +102,9 @@ pub fn build(lib: &Library, root: &Path) -> Result<Vec<String>, String> {
         b.look(paint, None, Some("💡"), None);
         let mut stage = Stage { name: "Breathing lamp".into(), things: vec![thing(1, "Lamp", [0.0, 0.5, 0.0], [1.0, 0.8, 0.3], "Sphere"), player(2, [-4.0, 0.9, 0.0])] };
         stage.things[0].size = [1.2, 1.2, 1.2];
+        // Comment frames (1.3): what each part is for.
+        b.p.add_frame("Two colours, mixed by the breath", [-24.0, 368.0], [528.0, 340.0], [90, 190, 120]);
+        b.p.add_frame("What it changes on the lamp", [496.0, 8.0], [508.0, 226.0], [230, 140, 70]);
         own(lib, root, "live/breathing-lamp", stage, vec![b.p])?;
         made.push("live/breathing-lamp".into());
     }

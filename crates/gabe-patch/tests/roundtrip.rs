@@ -192,3 +192,31 @@ fn a_group_keeps_the_code_and_comes_back_from_it() {
     p.remove(members[0]);
     assert!(p.group(g2).is_none());
 }
+
+/// A comment frame is only looks: the code is the same with it, and it
+/// comes back from the layout comment (title, place, size, colour), warm
+/// and cold; its id is never a box's.
+#[test]
+fn a_frame_keeps_the_code_and_comes_back_from_it() {
+    let lib = lib();
+    let (mut p, s) = door();
+    let names = |id: u64| s.name_of(id);
+    let before = luau_out::compile(&p, &lib, &names).unwrap();
+    let f = p.add_frame("Opens when the player comes ]] near", [-40.0, -60.0], [700.5, 320.0], [220, 190, 80]);
+    let text = luau_out::compile(&p, &lib, &names).unwrap();
+    let code = |t: &str| t.split("--[[ GabeLogic layout").next().unwrap().to_string();
+    assert_eq!(code(&text), code(&before), "a frame changed the code");
+    assert!(text.contains(&format!("@{f} frame")), "{text}");
+    for prev in [Some(&p), None] {
+        let r = luau_in::read(&text, &lib, &names, prev).unwrap();
+        assert!(r.exact, "not exact");
+        assert_eq!(r.patch.frames, p.frames, "the frame did not come back");
+    }
+    let n = p.add(&lib, "log", [0.0, 0.0]);
+    assert_ne!(n, f, "a box took the frame's id");
+    // Too small is made the smallest a frame can be.
+    let tiny = p.add_frame("", [0.0, 0.0], [1.0, 1.0], [0, 0, 0]);
+    assert_eq!(p.frame(tiny).unwrap().size, gabe_patch::patch::FRAME_MIN);
+    p.remove_frame(f);
+    assert!(p.frame(f).is_none() && p.node(n).is_some());
+}

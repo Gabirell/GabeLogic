@@ -2,6 +2,29 @@
 
 Newest first. Each entry: what was done, what was measured, the commit.
 
+## 2026-12-01: 1.3, comment frames
+
+ROADMAP 5.
+- `gabe-patch`: `Patch.frames` (`Frame`: id from the same count as boxes
+  and groups, title, place, size, colour), `add_frame` (never smaller
+  than `FRAME_MIN`), `remove_frame`, `FRAME_COLOURS`. Layout comment line
+  `@id frame x y {w, h, title, colour}`, read back (older readers skip it).
+- Canvas: frames drawn behind everything (colour mixed into the canvas
+  colour, not see-through, so glow and Gabe Engine's wgpu show the same
+  shade: the first see-through try was twice as strong in the engine);
+  title bar drags the frame and the boxes / closed groups whose middle is
+  inside; corner resizes (snaps to 12); double-click the title to name it;
+  right-click: name, six colours, delete (boxes stay); ⌘J or right-click
+  → Put a frame round these; empty canvas → Add a frame here; undo for all.
+  `Out.drawn` gives each frame's title bar (for a host's UI checks).
+- Example `live/breathing-lamp` gains two frames; GUIDE "Comment frames
+  (1.3)" with `docs/shots/frames.png`.
+- Measured: test `a_frame_keeps_the_code_and_comes_back_from_it` (same
+  code, back warm and cold even with `]]` in the title and a fractional
+  size, fresh ids, smallest size); `--check` 26/26. In Gabe Engine:
+  UI check 39 (Shift-click two boxes, ⌘J, name it, code unchanged, drag
+  its bar: both boxes move, ⌘Z puts them back).
+
 ## 2026-12-01: 1.2, more boxes (time, memory, lists, mouse, gamepad)
 
 Gabriel: "continue with the roadmap" (ROADMAP 4). Item 3 (3D stage through
