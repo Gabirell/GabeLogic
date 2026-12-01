@@ -2,6 +2,19 @@
 
 Newest first. Each entry: what was done, what was measured, the commit.
 
+## 2026-12-01: 1.7, copy a group
+
+- `Patch::duplicate(ids, by)`: boxes and groups (groups inside groups
+  too) copied with fresh ids and the wires between them, `by` along, the
+  copies in the same group as the originals; returns the new ids.
+- Canvas: ⌘D on a picked group, or on several picked boxes, copies them
+  (the copies are picked); the group menu has *Copy it, with everything
+  inside*; Delete on several picked takes picked groups with their boxes.
+- Measured: test `a_copied_group_is_a_whole_new_group` (3 new boxes, 2 new
+  groups, the inside wires copied, no box shared, reads back exactly);
+  `--check` 26/26. In Gabe Engine: UI check 43 (⌘G, ⌘D: a new group with
+  2 new boxes; ⌘Z takes it back); UI checks 102/102.
+
 ## 2026-12-01: 1.6, a group inside a group
 
 ROADMAP 1 (the half left).

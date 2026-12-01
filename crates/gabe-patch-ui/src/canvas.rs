@@ -192,6 +192,9 @@ enum Act {
     Unwire(u64, String, Option<u64>),
     Remove(u64),
     Duplicate(u64),
+    /// Copy boxes and groups (a group with all inside it), with the wires
+    /// between them.
+    DuplicateMany(Vec<u64>),
     Add { kind: String, at: [f32; 2], wire: Option<(u64, String, bool, Type)> },
     ClearWires(u64),
     /// Make one box of these (a sub-patch).
@@ -725,6 +728,10 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                 ui.close_menu();
             }
             ui.separator();
+            if ui.button("⧉  Copy it, with everything inside   ⌘D").clicked() {
+                acts.push(Act::DuplicateMany(vec![g.id]));
+                ui.close_menu();
+            }
             if ui.button("⇲  Take apart (keep the boxes)").clicked() {
                 acts.push(Act::TakeApart(g.id));
                 ui.close_menu();
@@ -845,7 +852,9 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
             if del {
                 acts.push(if p.group(id).is_some() { Act::RemoveGroup(id) } else { Act::Remove(id) });
             }
-            if dup && p.node(id).is_some() {
+            if dup && !picked.is_empty() && (picked.len() >= 2 || p.group(id).is_some()) {
+                acts.push(Act::DuplicateMany(picked.clone()));
+            } else if dup && p.node(id).is_some() {
                 acts.push(Act::Duplicate(id));
             }
         }
@@ -1059,11 +1068,32 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                     }
                 }
                 Act::RemoveMany(ids) => {
-                    for id in ids {
+                    // A picked group goes with everything inside it.
+                    let mut boxes: Vec<u64> = Vec::new();
+                    for id in &ids {
+                        if p.group(*id).is_some() {
+                            boxes.extend(p.leaves(*id));
+                        } else {
+                            boxes.push(*id);
+                        }
+                    }
+                    let groups: Vec<u64> = ids.iter().copied().filter(|i| p.group(*i).is_some()).collect();
+                    for id in groups {
+                        p.take_apart(id);
+                    }
+                    for id in boxes {
                         p.remove(id);
+                    }
+                    if st.open.is_some_and(|o| p.group(o).is_none()) {
+                        st.open = None;
                     }
                     st.selected = None;
                     st.multi.clear();
+                }
+                Act::DuplicateMany(ids) => {
+                    let new = p.duplicate(&ids, [36.0, 36.0]);
+                    st.multi = new.iter().copied().collect();
+                    st.selected = new.first().copied();
                 }
                 Act::Duplicate(id) => {
                     if let Some(n) = p.node(id).cloned() {

@@ -14,6 +14,7 @@ Ideas are never deleted: answered ones keep their answer.
 | **1.4** | **Search inside the code** (ROADMAP 6): find line with every match marked, "n of m", Enter / ⏶⏷; click a marker or a box's line to pick it on the canvas (value boxes by their own line); a box picked on the canvas scrolls the code to it | 2026-12-01 |
 | **1.5** | **Box files written from the editor** (ROADMAP 7): Save this box as… (values become its starting values, note its help, a Luau code box's code its own code), `boxes/mine/`; clicking the canvas lets go of the keyboard | 2026-12-01 |
 | **1.6** | **A group inside a group** (ROADMAP 1): groups hold groups, open a level at a time (double-click or Enter, Esc out), ports from any box inside; inspector fields with ids of their own | 2026-12-01 |
+| **1.7** | **Copy a group** (⌘D, menu): a new group with copies of everything inside and the wires between them; several picked boxes the same; Delete takes picked groups with their boxes | 2026-12-01 |
 
 ## Next
 
@@ -21,6 +22,7 @@ Ideas are never deleted: answered ones keep their answer.
    (the code is unchanged, so they cannot break a patch). A group inside
    a group: **done in 1.6**. Still to come: one group used in several
    places (a Luau `local function` then, as first planned).
+   Copies of a group (each its own, not linked): **done in 1.7**.
    *Plan written 2026-12-01 (not built):* "Save this group as a box" on
    top of 1.5's Save this box as…. Allowed when the group has exactly one
    event input (an action chain) or none and one value output (a value

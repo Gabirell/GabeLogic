@@ -246,6 +246,59 @@ impl Patch {
         Ok(id)
     }
 
+    /// Copy boxes and groups (a group with everything inside it), with the
+    /// wires between them, `by` further along; the copies sit in the same
+    /// group as the originals. Returns the new ids of the given ones, in
+    /// order (a group's copy is a new group).
+    pub fn duplicate(&mut self, ids: &[u64], by: [f32; 2]) -> Vec<u64> {
+        let mut map: std::collections::BTreeMap<u64, u64> = std::collections::BTreeMap::new();
+        // Every box and group to copy, groups inside groups too.
+        let mut all: Vec<u64> = Vec::new();
+        for id in ids {
+            let mut todo = vec![*id];
+            while let Some(x) = todo.pop() {
+                if all.contains(&x) {
+                    continue;
+                }
+                all.push(x);
+                if let Some(g) = self.group(x) {
+                    todo.extend(g.members.iter().copied());
+                }
+            }
+        }
+        for x in &all {
+            if let Some(n) = self.node(*x).cloned() {
+                let nid = self.fresh_id();
+                self.nodes.push(Node { id: nid, pos: [n.pos[0] + by[0], n.pos[1] + by[1]], ..n });
+                map.insert(*x, nid);
+            }
+        }
+        // Groups: inner ones first, so an outer copy can name them.
+        let groups: Vec<Group> = all.iter().rev().filter_map(|x| self.group(*x).cloned()).collect();
+        for g in &groups {
+            let nid = self.fresh_id();
+            map.insert(g.id, nid);
+        }
+        for g in groups {
+            let members = g.members.iter().filter_map(|m| map.get(m).copied()).collect();
+            self.groups.push(Group { id: map[&g.id], pos: [g.pos[0] + by[0], g.pos[1] + by[1]], members, ..g });
+        }
+        // Wires between copied boxes.
+        let wires: Vec<Wire> = self.wires.iter().filter(|w| map.contains_key(&w.from) && map.contains_key(&w.to)).cloned().collect();
+        for w in wires {
+            self.wires.push(Wire { from: map[&w.from], to: map[&w.to], ..w });
+        }
+        // Beside the originals, in the same group.
+        for id in ids {
+            if let (Some(parent), Some(new)) = (self.group_of(*id).map(|g| g.id), map.get(id).copied()) {
+                if let Some(pg) = self.group_mut(parent) {
+                    pg.members.push(new);
+                }
+            }
+        }
+        ids.iter().filter_map(|i| map.get(i).copied()).collect()
+    }
+
     /// Take a group apart: it goes; its boxes (and groups) stay where they
     /// are, in the group it was in.
     pub fn take_apart(&mut self, id: u64) -> Option<Group> {

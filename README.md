@@ -8,7 +8,7 @@ and the values shown on the wires as it runs. Each patch is readable
 It grows out of the Logic tab of [Gabe Engine](https://github.com/Gabirell/gabeengine)
 and will plug back into it.
 
-## Status: version 1.6 (2026-12-01): groups inside groups; 1.5 Save this box as… (boxes of your own); 1.4 search in the code, click the code to pick a box; 1.3 comment frames; 1.2 time, memory, lists, mouse and gamepad; inside Gabe Engine
+## Status: version 1.7 (2026-12-01): copy a group (⌘D); 1.6 groups inside groups; 1.5 Save this box as… (boxes of your own); 1.4 search in the code, click the code to pick a box; 1.3 comment frames; 1.2 time, memory, lists, mouse and gamepad; inside Gabe Engine
 
 ![GabeLogic](docs/shots/editor.png)
 

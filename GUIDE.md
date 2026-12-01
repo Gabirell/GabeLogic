@@ -160,7 +160,7 @@ box = {
 it; `{out:then}` (in actions and events) is where the next boxes go;
 `{id}` is the box's own number.
 
-## A group inside a group (1.6)
+## A group inside a group (1.6), copying groups (1.7)
 
 Groups can hold groups: pick a closed group and other boxes beside it
 (Shift-click) and press **⌘G**. Open the outer one (double-click, or pick
@@ -171,6 +171,12 @@ its boxes go into the outer one; take the outer apart and the inner stays
 as it is. The ports of a group are the wires crossing its edge from any
 box inside it, however deep. As always, the code is the same with or
 without groups.
+
+**Copy a group** (1.7): pick it and press **⌘D** (or right-click → *Copy
+it, with everything inside*): a new group with copies of its boxes and
+the wires between them, beside the first. Several picked boxes copy the
+same way. Each copy is its own: changing one does not change the other
+(a group shared in several places is still to come).
 
 ## Boxes of your own: Save this box as… (1.5)
 

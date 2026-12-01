@@ -305,3 +305,29 @@ fn a_group_inside_a_group_keeps_the_code_and_comes_back() {
     p.take_apart(outer);
     assert!(p.group(inner).is_some() && p.group_of(inner).is_none());
 }
+
+
+/// Copying a group (⌘D): a new group with copies of its boxes and the
+/// wires between them; the patch still compiles and reads back exactly.
+#[test]
+fn a_copied_group_is_a_whole_new_group() {
+    let lib = lib();
+    let (mut p, s) = door();
+    let names = |id: u64| s.name_of(id);
+    let all: Vec<u64> = p.nodes.iter().filter(|n| n.kind != "gets_near").map(|n| n.id).collect();
+    let inner = p.make_group(&all[..2], "Inner").unwrap();
+    let outer = p.make_group(&[inner, all[2]], "Outer").unwrap();
+    let (boxes, groups, wires) = (p.nodes.len(), p.groups.len(), p.wires.len());
+    let inside_wires = p.wires.iter().filter(|w| p.leaves(outer).contains(&w.from) && p.leaves(outer).contains(&w.to)).count();
+    let new = p.duplicate(&[outer], [40.0, 300.0]);
+    assert_eq!(new.len(), 1);
+    let copy = new[0];
+    assert_eq!(p.nodes.len(), boxes + 3);
+    assert_eq!(p.groups.len(), groups + 2);
+    assert_eq!(p.wires.len(), wires + inside_wires);
+    assert_eq!(p.leaves(copy).len(), 3);
+    assert!(p.leaves(copy).iter().all(|l| !p.leaves(outer).contains(l)), "the copy shares no box");
+    let text = luau_out::compile(&p, &lib, &names).unwrap();
+    let r = luau_in::read(&text, &lib, &names, None).unwrap();
+    assert!(r.exact && r.patch.groups.len() == p.groups.len(), "{:?}", r.notes);
+}
