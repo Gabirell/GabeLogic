@@ -2,6 +2,30 @@
 
 Newest first. Each entry: what was done, what was measured, the commit.
 
+## 2026-12-01: 1.8, Save this group as a box
+
+ROADMAP 1, the last part (a group used in several places).
+- `boxes::make_own_group(lib, patch, group, name, names)`: the group's
+  boxes alone (ids from 900001), stand-ins for what comes in (a Luau value
+  box `{in:inN}` on each value wire) and goes out (a Lua code box
+  `{out:exitN}` on each event wire), an event in front; compiled; the body
+  kept without markers or the waits line; every far id becomes `{id}xN`
+  (the copy's own id), so copies keep their own locals and remembered
+  state. Refused, saying why, unless one event wire starts the group, or
+  when a value goes out.
+- The Save button (1.5) says *Save this group as a box…* for a picked
+  group; hosts pass the thing names.
+- Found on the way, by the engine's UI check 44 reading the saved file:
+  the stand-ins got ids past the range that is renumbered (900501…), so
+  two copies would have shared those names; the range is now 900001–
+  900999 and the test checks no far id is left.
+- Measured: tests `a_group_saved_as_a_box_does_what_the_group_did` (the
+  box in place of the group gives the same colours, sizes and console
+  lines over 4 s of the Player walking in and out; reads back exactly warm
+  and cold; two copies have their own ids) and
+  `a_group_that_is_no_chain_is_refused_with_why`; `--check` 26/26. In Gabe
+  Engine: UI check 44; UI checks 103/103.
+
 ## 2026-12-01: 1.7, copy a group
 
 - `Patch::duplicate(ids, by)`: boxes and groups (groups inside groups

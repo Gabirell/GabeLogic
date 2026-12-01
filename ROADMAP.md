@@ -15,6 +15,7 @@ Ideas are never deleted: answered ones keep their answer.
 | **1.5** | **Box files written from the editor** (ROADMAP 7): Save this box as… (values become its starting values, note its help, a Luau code box's code its own code), `boxes/mine/`; clicking the canvas lets go of the keyboard | 2026-12-01 |
 | **1.6** | **A group inside a group** (ROADMAP 1): groups hold groups, open a level at a time (double-click or Enter, Esc out), ports from any box inside; inspector fields with ids of their own | 2026-12-01 |
 | **1.7** | **Copy a group** (⌘D, menu): a new group with copies of everything inside and the wires between them; several picked boxes the same; Delete takes picked groups with their boxes | 2026-12-01 |
+| **1.8** | **Save this group as a box** (ROADMAP 1, the last part): a group that is an action chain becomes one box file (outside values → inputs, event wires out → outputs, each copy its own state); the same box in many places, one file to change | 2026-12-01 |
 
 ## Next
 
@@ -22,8 +23,11 @@ Ideas are never deleted: answered ones keep their answer.
    (the code is unchanged, so they cannot break a patch). A group inside
    a group: **done in 1.6**. Still to come: one group used in several
    places (a Luau `local function` then, as first planned).
-   Copies of a group (each its own, not linked): **done in 1.7**.
-   *Plan written 2026-12-01 (not built):* "Save this group as a box" on
+   Copies of a group (each its own, not linked): **done in 1.7**. One
+   group used in several places: **done in 1.8** as *Save this group as a
+   box* (one box file, placed anywhere), for groups that are action
+   chains; value-only groups and a group's own canvas inside the box are
+   still to come. *The plan it followed:* "Save this group as a box" on
    top of 1.5's Save this box as…. Allowed when the group has exactly one
    event input (an action chain) or none and one value output (a value
    box). Compile the group alone with stand-in boxes: a Luau value box

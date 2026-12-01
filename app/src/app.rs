@@ -481,8 +481,10 @@ impl App {
             self.changed(before, now, false);
         }
         // "Save this box as…": a box of one's own, in boxes/mine.
-        if let Some(sel) = self.canvas.selected.filter(|s| self.project.patches.get(self.current).is_some_and(|p| p.node(*s).is_some())) {
-            let out = gabe_patch_ui::save_box::save_box_ui(ui, &mut self.save_box, &self.project.patches[self.current], sel, &self.lib);
+        if let Some(sel) = self.canvas.selected.filter(|s| self.project.patches.get(self.current).is_some_and(|p| p.node(*s).is_some() || p.group(*s).is_some())) {
+            let stage = self.project.stage.clone();
+            let names = |id: u64| stage.name_of(id);
+            let out = gabe_patch_ui::save_box::save_box_ui(ui, &mut self.save_box, &self.project.patches[self.current], sel, &self.lib, &names);
             if let Some(d) = out.made {
                 let dir = self.lib_dir().join("mine");
                 let path = dir.join(format!("{}.luau", d.id));

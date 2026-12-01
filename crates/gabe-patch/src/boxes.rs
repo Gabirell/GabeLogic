@@ -222,6 +222,116 @@ pub fn make_own(lib: &Library, node: &crate::patch::Node, name: &str) -> Result<
     Ok(d)
 }
 
+/// A box of one's own made from a group ("Save this group as a box"): one
+/// box that does what the group's boxes do, to place in any patch, as
+/// often as wanted. The group must be an action chain: exactly one event
+/// wire coming in (its start). Value wires coming in become the box's
+/// inputs; event wires going out its outputs (with none: a `then` after
+/// it all). Each box inside keeps its own remembered state per copy: their
+/// ids become `{id}xN`, the copy's own id.
+pub fn make_own_group(lib: &Library, p: &crate::patch::Patch, group: u64, name: &str, names: crate::luau_out::Names) -> Result<BoxDef, String> {
+    use crate::patch::{Node, Patch, Wire};
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("give the box a name".into());
+    }
+    if p.group(group).is_none() {
+        return Err("that is not a group".into());
+    }
+    let leaves = p.leaves(group);
+    let ty_in = |m: u64, port: &str| p.node(m).and_then(|n| lib.get(&n.kind)).and_then(|d| d.input(port).cloned());
+    let ty_out = |m: u64, port: &str| p.node(m).and_then(|n| lib.get(&n.kind)).and_then(|d| d.output(port).cloned());
+    let (ins, outs) = p.edge_ports(group);
+    let starts: Vec<_> = ins.iter().filter(|e| ty_in(e.member, &e.port).is_some_and(|q| q.ty == Type::Event)).collect();
+    if starts.len() != 1 {
+        return Err(format!("a group becomes a box when one event wire starts it (this one has {}): a chain of things to do", starts.len()));
+    }
+    if let Some(e) = outs.iter().find(|e| ty_out(e.member, &e.port).is_some_and(|q| q.ty != Type::Event)) {
+        return Err(format!("a value goes out of the group (from box {}): a box made from a group can only pass on \"then\", for now", e.member));
+    }
+    // The group's boxes alone, ids far from any real one; stand-ins for
+    // what comes in and goes out.
+    // Members get BASE+1… and the stand-ins BASE+500…; every one of them
+    // becomes `{id}xN` below.
+    const BASE: u64 = 900_000;
+    const TOP: u64 = BASE + 999;
+    if leaves.len() >= 499 {
+        return Err("the group is too big to be one box".into());
+    }
+    let mut t = Patch { name: name.into(), owner: p.owner, ..Default::default() };
+    for (k, m) in leaves.iter().enumerate() {
+        let n = p.node(*m).unwrap();
+        t.nodes.push(Node { id: BASE + 1 + k as u64, ..n.clone() });
+    }
+    let new = |m: u64| leaves.iter().position(|x| *x == m).map(|k| BASE + 1 + k as u64);
+    for w in &p.wires {
+        if let (Some(a), Some(b)) = (new(w.from), new(w.to)) {
+            t.wires.push(Wire { from: a, to: b, ..w.clone() });
+        }
+    }
+    t.next_id = BASE + 500;
+    let mut inputs = vec![PortDef { id: "run".into(), label: String::new(), ty: Type::Event, value: String::new() }];
+    let mut k = 0;
+    for e in ins.iter().filter(|e| ty_in(e.member, &e.port).is_some_and(|q| q.ty != Type::Event)) {
+        k += 1;
+        let q = ty_in(e.member, &e.port).unwrap();
+        let id = format!("in{k}");
+        let stand = t.add(lib, "luau_value", [0.0, 0.0]);
+        t.node_mut(stand).unwrap().values.insert("code".into(), format!("{{in:{id}}}"));
+        t.wires.push(Wire { from: stand, output: "value".into(), to: new(e.member).unwrap(), input: e.port.clone() });
+        let who = p.node(e.member).and_then(|n| lib.get(&n.kind).map(|d| n.shown_name(&d.name).to_string())).unwrap_or_default();
+        inputs.push(PortDef { id, label: if q.label.is_empty() { who } else { q.label.clone() }, ty: q.ty, value: p.node(e.member).and_then(|n| n.values.get(&e.port).cloned()).unwrap_or(q.value.clone()) });
+    }
+    let mut outputs = Vec::new();
+    for (k, e) in outs.iter().enumerate() {
+        let id = format!("exit{}", k + 1);
+        let stand = t.add(lib, "lua", [0.0, 0.0]);
+        t.node_mut(stand).unwrap().values.insert("code".into(), format!("{{out:{id}}}"));
+        t.wires.push(Wire { from: new(e.member).unwrap(), output: e.port.clone(), to: stand, input: "run".into() });
+        let q = ty_out(e.member, &e.port).unwrap();
+        outputs.push(PortDef { id, label: if q.label.is_empty() { format!("then {}", k + 1) } else { q.label.clone() }, ty: Type::Event, value: String::new() });
+    }
+    let start = t.add(lib, "every_frame", [0.0, 0.0]);
+    t.wires.push(Wire { from: start, output: "then".into(), to: new(starts[0].member).unwrap(), input: starts[0].port.clone() });
+    let text = crate::luau_out::compile(&t, lib, names)?;
+    // The body of `update`, without markers, the waits line and the start.
+    let body: Vec<&str> = text.lines().skip_while(|l| !l.starts_with("function update(")).skip(1).take_while(|l| *l != "end").collect();
+    let mut code = Vec::new();
+    for l in body {
+        let tl = l.trim();
+        if tl.is_empty() || tl == crate::luau_out::WAITS_COMMENT || tl == crate::luau_out::WAITS_LINE {
+            continue;
+        }
+        if tl.starts_with("--") && !tl.starts_with("--[[") && tl.ends_with(']') {
+            continue;
+        }
+        code.push(tl.to_string());
+    }
+    let mut code = code.join("\n");
+    // Each copy its own: the far ids become the copy's id and a number.
+    for n in (BASE + 1..=TOP).rev() {
+        code = code.replace(&n.to_string(), &format!("{{id}}x{}", n - BASE));
+    }
+    if outputs.is_empty() {
+        outputs.push(PortDef { id: "then".into(), label: "then".into(), ty: Type::Event, value: String::new() });
+        code.push_str("\n{out:then}");
+    }
+    // A far id left over would tie the copies together.
+    if (BASE..=TOP).any(|n| code.contains(&n.to_string())) {
+        return Err("the group's code could not be made into a box".into());
+    }
+    let stem = crate::lex::slug(name);
+    let stem = if stem.is_empty() { "my_box".to_string() } else { stem };
+    let mut id = format!("my_{stem}");
+    let mut n = 2;
+    while lib.get(&id).is_some() {
+        id = format!("my_{stem}_{n}");
+        n += 1;
+    }
+    let g = p.group(group).unwrap();
+    Ok(BoxDef { id, name: name.to_string(), category: "My boxes".into(), role: Role::Action, inputs, outputs, code, help: g.note.clone().unwrap_or_else(|| format!("Made from the group \"{}\" ({} boxes).", g.name, leaves.len())), source: String::new() })
+}
+
 /// Every box a patch can use.
 #[derive(Clone, Debug, Default)]
 pub struct Library {

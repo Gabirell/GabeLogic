@@ -27,15 +27,24 @@ pub struct SaveOut {
 }
 
 /// The button, then the name line.
-pub fn save_box_ui(ui: &mut Ui, st: &mut SaveBox, p: &Patch, sel: u64, lib: &Library) -> SaveOut {
+/// For a picked group: the whole group as one box (an action chain).
+pub fn save_box_ui(ui: &mut Ui, st: &mut SaveBox, p: &Patch, sel: u64, lib: &Library, names: gabe_patch::luau_out::Names) -> SaveOut {
     let mut out = SaveOut::default();
-    let Some(node) = p.node(sel) else { return out };
+    let group = p.group(sel);
+    if p.node(sel).is_none() && group.is_none() {
+        return out;
+    }
+    let title = p.node(sel).and_then(|n| n.title.clone()).or_else(|| group.map(|g| g.name.clone())).unwrap_or_default();
     match st.naming.clone() {
         None => {
-            let b = ui.button("💾 Save this box as…").on_hover_text("A box of your own, as this one is set up now (its values become its starting values, its note its help), under My boxes, for any patch. A Luau code box's code becomes the box's own code.");
+            let b = if group.is_some() {
+                ui.button("💾 Save this group as a box…").on_hover_text("The whole group as one box of your own, under My boxes, to place in any patch as often as you like. Wires coming into the group become the box's inputs, event wires going out its outputs. The group needs one event wire starting it (a chain of things to do).")
+            } else {
+                ui.button("💾 Save this box as…").on_hover_text("A box of your own, as this one is set up now (its values become its starting values, its note its help), under My boxes, for any patch. A Luau code box's code becomes the box's own code.")
+            };
             out.rect = Some(b.rect);
             if b.clicked() {
-                st.naming = Some(node.title.clone().unwrap_or_default());
+                st.naming = Some(title.clone());
                 st.focused = false;
             }
         }
@@ -61,7 +70,11 @@ pub fn save_box_ui(ui: &mut Ui, st: &mut SaveBox, p: &Patch, sel: u64, lib: &Lib
             });
             st.naming = if cancel || go { None } else { Some(name.clone()) };
             if go {
-                match gabe_patch::boxes::make_own(lib, node, &name) {
+                let made = match p.node(sel) {
+                    Some(node) => gabe_patch::boxes::make_own(lib, node, &name),
+                    None => gabe_patch::boxes::make_own_group(lib, p, sel, &name, names),
+                };
+                match made {
                     Ok(d) => out.made = Some(d),
                     Err(e) => out.error = Some(e),
                 }

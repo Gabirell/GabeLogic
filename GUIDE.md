@@ -176,7 +176,16 @@ without groups.
 it, with everything inside*): a new group with copies of its boxes and
 the wires between them, beside the first. Several picked boxes copy the
 same way. Each copy is its own: changing one does not change the other
-(a group shared in several places is still to come).
+(to share one in several places, save it as a box: below).
+
+**Save this group as a box** (1.8): pick a group and press **💾 Save this
+group as a box…**, name it. The whole group becomes one box of your own
+under *My boxes*: place it in as many patches, as many times, as you
+like; it is one `.luau` file, so changing that file changes every place
+it is used. Wires coming into the group become the box's inputs (a
+colour, a size…), event wires going out become its outputs (with none, a
+*then* after it all). It needs one event wire starting the group: a chain
+of things to do. Each copy keeps its own remembered state.
 
 ## Boxes of your own: Save this box as… (1.5)
 
