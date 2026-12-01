@@ -21,6 +21,18 @@ Ideas are never deleted: answered ones keep their answer.
    (the code is unchanged, so they cannot break a patch). A group inside
    a group: **done in 1.6**. Still to come: one group used in several
    places (a Luau `local function` then, as first planned).
+   *Plan written 2026-12-01 (not built):* "Save this group as a box" on
+   top of 1.5's Save this box as…. Allowed when the group has exactly one
+   event input (an action chain) or none and one value output (a value
+   box). Compile the group alone with stand-in boxes: a Luau value box
+   `{in:inN}` on each value wire coming in, a Luau code box `{out:exitN}`
+   on each event wire going out, an event in front; keep the body; drop
+   the markers. Two things make it fragile and need tests first: each
+   member's locals (`wave_2`) and remembered state (`self._c1`) carry the
+   member's id and must become `…_{id}` so two copies in one patch do not
+   share them; and the reader must match the box's long template exactly.
+   The engine's own "Make a box of this chain" (`logic::make_box`) solves
+   the same for its boxes and is the place to start.
 2. **Plug into Gabe Engine** — **built 2026-11-30** on the engine's branch
    `luau-gabelogic` (see LOG.md): Luau by default, Lua 5.4 a build switch,
    the prelude helpers, `gabe-patch-ui` in the Logic workspace's GabeLogic
