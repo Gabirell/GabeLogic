@@ -51,6 +51,7 @@ fits where:
 | ◉ green | vector (x, y, z) |
 | three dots | colour |
 | ○ grey | anything |
+| ≡ violet | list (1.2): several values in order, typed `apple, pear, 3` |
 
 **Values on the wires.** While the patch runs, every value wire shows what
 is flowing through it (`0.7`, `rgb(0.9, 0.8, 0.3)`). A box glows green when
@@ -132,6 +133,7 @@ code panel, it is written out again in the boxes' own form.
 | `live/breathing-lamp` | A **Wave** (Quartz Composer's LFO) drives a lamp's colour and size |
 | `live/follows-smoothly` | A pet glides after the Player (**Smooth**), and Space is counted on screen |
 | `live/switch-and-gate` | Two patches: stand on the switch and the gate slides up; they share the number *open* |
+| `live/click-and-count` | 1.2: click the **Lamp** (it counts, says the next line of a **list** and grows); a **traffic light** (Once, after → Again and again → One after another); a **die** (R or a gamepad's A rolls it, T switches its colour) |
 | `engine-cards/…` | All 18 cards of Gabe Engine's Library (Door, Lift, Coin, Lava, Guard...), imported |
 | `engine-scenes/…` | Gabe Engine's bridge scenes with their logic |
 
@@ -157,6 +159,40 @@ box = {
 `{in:speed}` is filled with what is typed in, or with the box wired into
 it; `{out:then}` (in actions and events) is where the next boxes go;
 `{id}` is the box's own number.
+
+## Time, memory, lists, mouse and gamepad (1.2)
+
+![Click and count: a traffic light made of Once, after → Again and again → One after another](docs/shots/click-and-count.png)
+
+**Time.** *One after another* does three things in turn with waits
+between (a light: red, amber, green); *Again and again* does what follows
+so many times, one every so many seconds; *Not too often* lets a chain go
+on at most once every so many seconds (a gun's rate of fire); *Once,
+after* fires once, so many seconds after play starts; *Start timer* and
+*Seconds since* time anything.
+
+**Memory.** A thing can *Remember* any value under a name (which door is
+open, the last thing hit, a list) and give it back with *Remembered*.
+*Count up* adds to a remembered number; *Each time the other* goes the
+first way, then the second, then the first again (a switch); *Add to
+remembered list* builds a bag of things picked up.
+
+**Lists** have their own violet wires. Type one with commas (`red, green,
+blue`; numbers and true/false stay what they are). *Item of list* takes
+the item at a place (1 is the first) and starts again past the end, so a
+counter goes round and round; *Size of list*, *Random item*, *List has*.
+
+**Random.** *Random pick* goes one of three ways by weight (2, 1, 1: the
+first half the time; 0: never); *Random whole number* is a die.
+
+**Mouse and gamepad** (from Gabe Engine, the same there): *Clicked* fires
+the moment this thing is clicked in the game; *Mouse on it*, *Mouse
+across*, *Mouse up* (0 to 1), *Gamepad stick* (left x, left y, right x,
+right y: -1 to 1; left / right trigger: 0 to 1). Their buttons are keys:
+*MouseLeft*, *MouseRight*, *PadA*, *PadB*, *PadX*, *PadY*, *PadStart*,
+*PadUp*... in *Key pressed* or *Key held*. On the stage the mouse is the
+pointer over it (clicking a thing also opens its patch); the first
+gamepad connected is read.
 
 ## Sub-patches: several boxes as one (1.1)
 
@@ -215,7 +251,11 @@ gabelogic --project DIR --frames 100 --keys D:0-80 --select 3 \
 - The stage is a **flat test stage**, seen from above. It has no physics,
   so *Is hit*, *Falls when hit* and *Limps when hit* never fire here (they
   do in Gabe Engine). Movements are only named in the Console.
-- In Gabe Engine, GabeLogic is the Logic workspace's **✦ GabeLogic** tab
+- A list typed into a box cannot hold an item with a comma in it (write
+  that list in the code, or build it with *Add to remembered list*).
+- The gamepad was not tried with a real pad while 1.2 was made: the logic
+  side is tested, the reading is gilrs's.
+- In Gabe Engine, GabeLogic is the Logic workspace's **✨ GabeLogic** tab
   (engine branch `luau-gabelogic`, waiting to be tried before it goes into
   the engine's main).
 - Code typed **in the middle of a box's own lines** (not between boxes)

@@ -6,7 +6,7 @@ box = {
   category = "Events",
   role = "event",
   func = "update",
-  help = "The moment a key goes down (W, Space, E...).",
+  help = "The moment a key goes down (W, Space, E...; a mouse button: MouseLeft, MouseRight; a gamepad's: PadA, PadB, PadX, PadY, PadStart, PadUp...).",
   inputs = {
     { id = "key", label = "key", kind = "text", value = "E" },
   },

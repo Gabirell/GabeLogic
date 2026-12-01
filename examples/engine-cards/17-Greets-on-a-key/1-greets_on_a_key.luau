@@ -11,7 +11,7 @@ function update(self, dt)
         if less_than_3 then
             -- Turn to face [5]
             local t5 = gabe.find("#2" --[[Player]])
-            if t5 then self.yaw = math.deg(math.atan2(t5.x - self.x, t5.z - self.z)) end
+            if t5 then self.yaw = math.deg((math.atan2 or math.atan)(t5.x - self.x, t5.z - self.z)) end
             -- Play movement [6]
             gabe.play(self, "Wave", false)
         else

@@ -4,6 +4,16 @@
 
 function gabe.key(name) return gabe._keys[name] == true end
 function gabe.time() return gabe._time end
+-- The mouse over the game view: across (0 left, 1 right) and up (0 bottom,
+-- 1 top); what it points at ("#id", "" if nothing); a gamepad's stick or
+-- trigger (-1..1, 0..1).
+function gabe.mouse() return gabe._mouse.x or 0.5, gabe._mouse.y or 0.5 end
+function gabe.mouse_thing() return gabe._mouse.thing or "" end
+function gabe.mouse_on(name)
+    local e = gabe._entities[name]
+    return e ~= nil and gabe._mouse.id == e.id
+end
+function gabe.pad(axis) return gabe._pad[string.lower(tostring(axis))] or 0 end
 function gabe.find(name)
     local e = gabe._entities[name]
     if e == nil then return nil end
@@ -290,4 +300,53 @@ end
 function gabe.mix(a, b, t)
     t = math.clamp(t or 0.5, 0, 1)
     return { r = a.r + (b.r - a.r) * t, g = a.g + (b.g - a.g) * t, b = a.b + (b.b - a.b) * t }
+end
+-- GabeLogic 1.2: lists, remembering and weighted picks (the boxes Item of
+-- list, Random item, List has, Remember, Remembered, Add to remembered
+-- list, Random pick).
+function gabe.item(list, n)
+    if type(list) ~= "table" or #list == 0 then return nil end
+    n = math.floor(tonumber(n) or 1)
+    return list[((n - 1) % #list) + 1]
+end
+function gabe.any_item(list)
+    if type(list) ~= "table" or #list == 0 then return nil end
+    return list[math.random(#list)]
+end
+function gabe.has(list, v)
+    if type(list) ~= "table" then return false end
+    for _, x in ipairs(list) do
+        if x == v then return true end
+    end
+    return false
+end
+function gabe.remember(me, name, v)
+    me._mem = me._mem or {}
+    me._mem[tostring(name)] = v
+end
+function gabe.recall(me, name, default)
+    local v = me._mem and me._mem[tostring(name)]
+    if v == nil then return default end
+    return v
+end
+function gabe.add_to(me, name, v)
+    me._mem = me._mem or {}
+    local l = me._mem[tostring(name)]
+    if type(l) ~= "table" then
+        l = {}
+        me._mem[tostring(name)] = l
+    end
+    table.insert(l, v)
+end
+function gabe.weighted(...)
+    local w = { ... }
+    local total = 0
+    for _, x in ipairs(w) do total = total + math.max(0, tonumber(x) or 0) end
+    if total <= 0 then return 1 end
+    local r = math.random() * total
+    for i, x in ipairs(w) do
+        r = r - math.max(0, tonumber(x) or 0)
+        if r < 0 then return i end
+    end
+    return #w
 end

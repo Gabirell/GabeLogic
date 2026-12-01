@@ -196,5 +196,74 @@ pub fn build(lib: &Library, root: &Path) -> Result<Vec<String>, String> {
         own(lib, root, "live/switch-and-gate", stage, vec![sw.p, door.p])?;
         made.push("live/switch-and-gate".into());
     }
+    {
+        // GabeLogic 1.2: the mouse, lists, remembering, timers, a die.
+        // Lamp: click it; it counts, says the next line of a list and grows.
+        let mut a = B { lib, p: Patch { name: "Lamp".into(), owner: 1, ..Default::default() } };
+        let c = a.add("clicked", 0.0, 40.0, &[]);
+        a.look(c, None, Some("🖱"), Some("click the Lamp on the stage"));
+        let up = a.add("count_up", 260.0, 40.0, &[("name", "clicks")]);
+        let say = a.add("show_text", 520.0, 40.0, &[("seconds", "2"), ("where", "top")]);
+        let lines = a.add("list_item", 260.0, 240.0, &[("list", "Hello!, Again?, Stop it!, Fine. Bigger it is.")]);
+        let n = a.add("remembered", 0.0, 300.0, &[("name", "clicks"), ("default", "0")]);
+        a.wire(c, "then", up, "run");
+        a.wire(up, "then", say, "run");
+        a.wire(n, "value", lines, "n");
+        a.wire(lines, "value", say, "text");
+        let e = a.add("every_frame", 0.0, 480.0, &[]);
+        let grow = a.add("set_size", 520.0, 480.0, &[]);
+        let sizes = a.add("list_item", 260.0, 560.0, &[("list", "1, 1.2, 1.4, 1.7")]);
+        let sm = a.add("smooth", 400.0, 640.0, &[("secs", "0.3")]);
+        let n2 = a.add("remembered", 0.0, 620.0, &[("name", "clicks"), ("default", "0")]);
+        a.wire(e, "then", grow, "run");
+        a.wire(n2, "value", sizes, "n");
+        a.wire(sizes, "value", sm, "target");
+        a.wire(sm, "value", grow, "s");
+        a.look(grow, None, Some("📏"), Some("each click a size further along the list, smoothly; past the end it starts again"));
+        // Traffic light: red, amber, green, again and again.
+        let mut b = B { lib, p: Patch { name: "Traffic light".into(), owner: 3, ..Default::default() } };
+        let s = b.add("after_seconds", 0.0, 40.0, &[("secs", "0.5")]);
+        let rep = b.add("again_and_again", 260.0, 40.0, &[("times", "100"), ("every", "3")]);
+        let seq = b.add("sequence", 520.0, 40.0, &[("wait1", "1"), ("wait2", "1")]);
+        b.look(seq, None, Some("🚦"), None);
+        let red = b.add("set_colour", 800.0, -60.0, &[("c", "1, 0.15, 0.1")]);
+        let amber = b.add("set_colour", 800.0, 120.0, &[("c", "1, 0.65, 0")]);
+        let green = b.add("set_colour", 800.0, 300.0, &[("c", "0.1, 0.9, 0.3")]);
+        b.wire(s, "then", rep, "run");
+        b.wire(rep, "then", seq, "run");
+        b.wire(seq, "first", red, "run");
+        b.wire(seq, "second", amber, "run");
+        b.wire(seq, "third", green, "run");
+        // Die: R (or a gamepad's A) rolls it; T switches its colour.
+        let mut d = B { lib, p: Patch { name: "Die".into(), owner: 4, ..Default::default() } };
+        let r = d.add("key_pressed", 0.0, 40.0, &[("key", "R")]);
+        let pa = d.add("key_pressed", 0.0, 160.0, &[("key", "PadA")]);
+        d.look(pa, None, Some("🎮"), Some("a gamepad's A button"));
+        let show = d.add("show_text", 520.0, 40.0, &[("seconds", "2"), ("where", "middle")]);
+        let show2 = d.add("show_text", 520.0, 200.0, &[("seconds", "2"), ("where", "middle")]);
+        let join = d.add("join_text", 260.0, 300.0, &[("a", "Rolled a ")]);
+        let roll = d.add("random_whole", 0.0, 340.0, &[("min", "1"), ("max", "6")]);
+        d.wire(r, "then", show, "run");
+        d.wire(pa, "then", show2, "run");
+        d.wire(roll, "value", join, "b");
+        d.wire(join, "value", show, "text");
+        d.wire(join, "value", show2, "text");
+        let k = d.add("key_pressed", 0.0, 520.0, &[("key", "T")]);
+        let tg = d.add("toggle", 260.0, 520.0, &[]);
+        let gold = d.add("set_colour", 520.0, 460.0, &[("c", "1, 0.8, 0.2")]);
+        let grey = d.add("set_colour", 520.0, 620.0, &[("c", "0.9, 0.9, 0.9")]);
+        d.wire(k, "then", tg, "run");
+        d.wire(tg, "first", gold, "run");
+        d.wire(tg, "second", grey, "run");
+        let mut lamp = thing(1, "Lamp", [0.0, 1.0, 0.0], [1.0, 0.85, 0.4], "Sphere");
+        lamp.size = [1.0, 1.0, 1.0];
+        let mut light = thing(3, "Traffic light", [3.0, 1.5, 2.0], [0.2, 0.2, 0.2], "Cube");
+        light.size = [0.6, 1.6, 0.6];
+        let mut die = thing(4, "Die", [-2.0, 0.4, 3.0], [0.9, 0.9, 0.9], "Cube");
+        die.size = [0.8, 0.8, 0.8];
+        let stage = Stage { name: "Click and count".into(), things: vec![lamp, player(2, [-4.0, 0.9, 0.0]), light, die] };
+        own(lib, root, "live/click-and-count", stage, vec![a.p, b.p, d.p])?;
+        made.push("live/click-and-count".into());
+    }
     Ok(made)
 }

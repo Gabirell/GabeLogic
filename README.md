@@ -8,7 +8,7 @@ and the values shown on the wires as it runs. Each patch is readable
 It grows out of the Logic tab of [Gabe Engine](https://github.com/Gabirell/gabeengine)
 and will plug back into it.
 
-## Status: version 1.1 (2026-11-30): sub-patches; inside Gabe Engine
+## Status: version 1.2 (2026-12-01): time, memory, lists, mouse and gamepad; inside Gabe Engine
 
 ![GabeLogic](docs/shots/editor.png)
 
@@ -17,15 +17,17 @@ and will plug back into it.
   undo, a stage seen from above, a console. See [GUIDE.md](GUIDE.md).
 - **Luau both ways**: every patch is readable Luau; edit the code and the
   boxes follow. Hand-written code is kept as Lua code boxes, never lost.
-- **99 boxes** (71 from Gabe Engine, 28 GabeLogic's own: waves, smoothing,
-  maths, vectors, colours), each an editable `.luau` file in `boxes/`.
-- **24 examples**: Gabe Engine's 18 Library cards and 2 scenes, imported,
-  plus 4 live patches.
-- **Tested**: `cargo test --workspace` (23 tests) and `gabelogic --check`.
+- **122 boxes** (76 from Gabe Engine, among them the mouse and gamepad; 46
+  GabeLogic's own: waves, smoothing, maths, vectors, colours, and in 1.2
+  time, memory, lists and weighted random picks), each an editable
+  `.luau` file in `boxes/`. Lists have their own wire type.
+- **26 examples**: Gabe Engine's 18 Library cards and scenes, imported,
+  plus live patches (1.2: *click-and-count*).
+- **Tested**: `cargo test --workspace` (33 tests) and `gabelogic --check`.
   The engine's cards behave frame by frame the same here as with the
   engine's own Lua.
 - **In Gabe Engine** (2026-11-30, engine branch `luau-gabelogic`): the
-  Logic workspace's ✦ GabeLogic tab, patches beside the engine's boxes.
+  Logic workspace's ✨ GabeLogic tab, patches beside the engine's boxes.
   The engine keeps a copy of `crates/gabe-patch`, `crates/gabe-patch-ui`,
   `boxes/` and `imports/` in its `gabelogic/`; changes go both ways.
 - Not yet: sub-patches (see [ROADMAP.md](ROADMAP.md)).

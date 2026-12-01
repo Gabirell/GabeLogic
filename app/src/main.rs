@@ -9,6 +9,7 @@
 //!           --select 3 --patch 1 --screenshot shot.png --size 1600x1000
 //! ```
 
+mod pad;
 mod app;
 mod check;
 mod examples;

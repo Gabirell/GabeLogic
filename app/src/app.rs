@@ -43,6 +43,9 @@ enum CodeState {
 }
 
 pub struct App {
+    /// The game's mouse over the stage (last frame) and gamepads.
+    mouse: stage_view::StageMouse,
+    pads: crate::pad::Pads,
     lib: Library,
     root: PathBuf,
     project: Project,
@@ -114,6 +117,8 @@ impl App {
             search: String::new(),
             left_tab: 0,
             message: String::new(),
+            mouse: Default::default(),
+            pads: crate::pad::Pads::new(),
             examples,
             import_path: String::new(),
             show_import: false,
@@ -510,7 +515,9 @@ impl App {
             let owner = self.project.patches.get(self.current).map(|p| p.owner);
             let with: Vec<u64> = self.project.patches.iter().map(|p| p.owner).collect();
             cols[0].label(RichText::new("🎮  Stage").strong());
-            if let Some(id) = stage_view::stage_view(&mut cols[0], &self.runner.stage, &texts, owner, &with) {
+            let (clicked, mouse) = stage_view::stage_view_mouse(&mut cols[0], &self.runner.stage, &texts, owner, &with);
+            self.mouse = mouse;
+            if let Some(id) = clicked {
                 if let Some(i) = self.project.patches.iter().position(|p| p.owner == id) {
                     self.current = i;
                     self.canvas = CanvasState::default();
@@ -561,7 +568,17 @@ impl eframe::App for App {
         // Run the game: a fixed step for screenshots, real time otherwise.
         let dt = if self.plan.screenshot.is_some() { 1.0 / 60.0 } else { ctx.input(|i| i.stable_dt as f64).min(0.1) };
         if self.running {
-            let keys = self.keys(ctx);
+            let mut keys = self.keys(ctx);
+            // The mouse over the stage and a gamepad, as in Gabe Engine:
+            // their buttons are keys (MouseLeft, PadA...).
+            let pad = if self.plan.keys.is_empty() && self.plan.screenshot.is_none() { self.pads.poll() } else { Default::default() };
+            keys.extend(self.mouse.buttons.iter().chain(pad.held.iter()).map(|n| n.to_string()));
+            self.runner.set_input(gabe_patch_run::GameInput {
+                mouse: self.mouse.at.unwrap_or([0.5, 0.5]),
+                mouse_over: self.mouse.at.is_some(),
+                mouse_thing: self.mouse.thing,
+                pad: pad.axes,
+            });
             self.runner.step(dt, &keys);
         }
         self.frame += 1;

@@ -15,6 +15,6 @@ box = {
   },
   code = [[
 local t{id} = gabe.find({in:thing})
-if t{id} then self.yaw = math.deg(math.atan2(t{id}.x - self.x, t{id}.z - self.z)) end
+if t{id} then self.yaw = math.deg((math.atan2 or math.atan)(t{id}.x - self.x, t{id}.z - self.z)) end
 {out:then}]],
 }

@@ -5,7 +5,7 @@ box = {
   name = "Key held",
   category = "Values",
   role = "value",
-  help = "True while the key is down.",
+  help = "True while the key is down (mouse and gamepad buttons too: MouseLeft, PadA...).",
   inputs = {
     { id = "key", label = "key", kind = "text", value = "Shift" },
   },

@@ -8,7 +8,35 @@ use crate::style;
 
 /// Draw the stage. Returns the thing clicked, if any.
 pub fn stage_view(ui: &mut Ui, stage: &Stage, texts: &[(String, String)], picked: Option<u64>, with_logic: &[u64]) -> Option<u64> {
+    stage_view_mouse(ui, stage, texts, picked, with_logic).0
+}
+
+/// The game's mouse over the stage: where it is (across 0..1 from the
+/// left, up 0..1 from the bottom), the thing under it, and its buttons
+/// held (MouseLeft, MouseRight, MouseMiddle), as Gabe Engine's game sees
+/// its mouse.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct StageMouse {
+    pub at: Option<[f32; 2]>,
+    pub thing: Option<u64>,
+    pub buttons: Vec<&'static str>,
+}
+
+/// As [`stage_view`], also giving the mouse over the stage.
+pub fn stage_view_mouse(ui: &mut Ui, stage: &Stage, texts: &[(String, String)], picked: Option<u64>, with_logic: &[u64]) -> (Option<u64>, StageMouse) {
     let (rect, resp) = ui.allocate_exact_size(ui.available_size(), Sense::click());
+    let hover = resp.hover_pos();
+    let mut mouse = StageMouse::default();
+    if let Some(h) = hover {
+        mouse.at = Some([((h.x - rect.left()) / rect.width()).clamp(0.0, 1.0), (1.0 - (h.y - rect.top()) / rect.height()).clamp(0.0, 1.0)]);
+        ui.input(|i| {
+            for (b, name) in [(egui::PointerButton::Primary, "MouseLeft"), (egui::PointerButton::Secondary, "MouseRight"), (egui::PointerButton::Middle, "MouseMiddle")] {
+                if i.pointer.button_down(b) {
+                    mouse.buttons.push(name);
+                }
+            }
+        });
+    }
     let painter = ui.painter_at(rect);
     painter.rect_filled(rect, Rounding::same(6.0), Color32::from_rgb(19, 21, 25));
     // Fit what is on the stage.
@@ -72,6 +100,10 @@ pub fn stage_view(ui: &mut Ui, stage: &Stage, texts: &[(String, String)], picked
                 clicked = Some(t.id);
             }
         }
+        // The last one drawn under the mouse is the one on top.
+        if hover.is_some_and(|h| h.distance(c) < half.length().max(10.0)) {
+            mouse.thing = Some(t.id);
+        }
     }
     // Texts on the game screen.
     for (text, place) in texts {
@@ -85,6 +117,6 @@ pub fn stage_view(ui: &mut Ui, stage: &Stage, texts: &[(String, String)], picked
         painter.rect_filled(r, Rounding::same(6.0), Color32::from_black_alpha(150));
         painter.galley(r.center() - g.size() / 2.0, g, Color32::WHITE);
     }
-    painter.text(rect.left_bottom() + vec2(8.0, -6.0), Align2::LEFT_BOTTOM, "W A S D moves the Player · click a thing for its patch", FontId::proportional(10.5), style::DIM);
-    clicked
+    painter.text(rect.left_bottom() + vec2(8.0, -6.0), Align2::LEFT_BOTTOM, "W A S D moves the Player · click a thing for its patch (and, in the game, clicks it)", FontId::proportional(10.5), style::DIM);
+    (clicked, mouse)
 }

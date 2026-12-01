@@ -8,7 +8,8 @@ Ideas are never deleted: answered ones keep their answer.
 |---|---|---|
 | 0.1 | Engine read, Luau probe, plan | 2026-11-30 |
 | **1.0** | Patch model, patch ↔ Luau both ways, live Luau runtime, editor (canvas, inspector, code, stage, console), 99 boxes, 24 examples, guide | 2026-11-30 |
-| **1.1** | Inside Gabe Engine (its ✦ GabeLogic tab); **sub-patches** (Shift-pick, ⌘G, one box with edge ports, open in place, take apart; kept in the layout comment, code unchanged); sandbox fix; smaller port circles | 2026-11-30 |
+| **1.1** | Inside Gabe Engine (its ✨ GabeLogic tab); **sub-patches** (Shift-pick, ⌘G, one box with edge ports, open in place, take apart; kept in the layout comment, code unchanged); sandbox fix; smaller port circles | 2026-11-30 |
+| **1.2** | **More boxes** (ROADMAP 4): time (one after another, again and again, not too often, once after, timers), memory (remember, count up, each time the other, remembered lists), **lists** (a wire type of their own), weighted random pick, **mouse and gamepad** (the same as Gabe Engine's: Clicked, Mouse on it, Gamepad stick, buttons as keys); example click-and-count | 2026-12-01 |
 
 ## Next
 
@@ -22,9 +23,13 @@ Ideas are never deleted: answered ones keep their answer.
    tab, patches kept beside the boxes. Waiting for Gabriel to try it
    before it is merged into the engine's main.
 3. **3D stage through the engine's MCP** (127.0.0.1:4747) for patches that
-   need real physics and movements (hits, falls, ragdolls).
+   need real physics and movements (hits, falls, ragdolls). *Mostly
+   answered by 1.1: inside Gabe Engine a patch runs on the real 3D scene
+   (✨ GabeLogic tab). Kept for GabeLogic on its own.*
 4. **More boxes**: timers and sequences (A then wait then B as one box),
    lists, random choice, a state box ("remember which"), mouse, gamepad.
+   **Done in 1.2.** Still open: lists of colours or vectors typed in a
+   box; a real gamepad tried by hand.
 5. **Comment frames**: coloured areas behind a group of boxes with a
    title (Quartz Composer's notes).
 6. **Search inside the code** and click a marker to pick its box.

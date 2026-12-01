@@ -27,6 +27,29 @@ const PRELUDE: &str = include_str!("prelude.luau");
 /// How many interrupt checks one call may take before it is stopped.
 const BUDGET: u64 = 2_000_000;
 
+/// The names `gabe.pad` reads a gamepad's sticks and triggers by, in the
+/// order of [`GameInput::pad`] (the same as Gabe Engine's).
+pub const PAD_AXES: [&str; 6] = ["left x", "left y", "right x", "right y", "left trigger", "right trigger"];
+
+/// The names mouse and gamepad buttons go by among the keys (`gabe.key`),
+/// the same as Gabe Engine's.
+pub const INPUT_BUTTONS: [&str; 18] = [
+    "MouseLeft", "MouseRight", "MouseMiddle", "PadA", "PadB", "PadX", "PadY", "PadLB", "PadRB", "PadLT", "PadRT", "PadStart", "PadSelect", "PadUp", "PadDown", "PadLeft", "PadRight", "PadStick",
+];
+
+/// The mouse and a gamepad as the game sees them (Gabe Engine's
+/// `scripting::GameInput`).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct GameInput {
+    /// Over the stage: across (0 left, 1 right), up (0 bottom, 1 top).
+    pub mouse: [f32; 2],
+    pub mouse_over: bool,
+    /// The thing the mouse points at.
+    pub mouse_thing: Option<u64>,
+    /// Sticks (-1..1) and triggers (0..1), as [`PAD_AXES`].
+    pub pad: [f32; 6],
+}
+
 /// A text shown on the game screen.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Shown {
@@ -80,6 +103,8 @@ pub struct Runner {
     copies: Vec<(u64, f64)>,
     walking: HashMap<u64, [f32; 2]>,
     restart: bool,
+    /// The mouse and a gamepad this frame ([`Runner::set_input`]).
+    input: GameInput,
 }
 
 fn v3(t: &Table, keys: [&str; 3]) -> Option<[f32; 3]> {
@@ -110,6 +135,17 @@ pub fn show_value(v: &Value) -> String {
                 format!("({x}, {y}, {z})")
             } else if let (Some(r), Some(g), Some(b)) = (get("r"), get("g"), get("b")) {
                 format!("rgb({r}, {g}, {b})")
+            } else if t.raw_len() > 0 {
+                // A list: its first items, and how many.
+                let n = t.raw_len();
+                let first: Vec<String> = (1..=n.min(4)).map(|i| t.raw_get::<Value>(i).map(|v| show_value(&v)).unwrap_or_default()).collect();
+                if n > 4 {
+                    format!("[{}, … {n}]", first.join(", "))
+                } else {
+                    format!("[{}]", first.join(", "))
+                }
+            } else if t.pairs::<Value, Value>().next().is_none() {
+                "[]".into()
             } else {
                 "{…}".into()
             }
@@ -160,6 +196,7 @@ impl Runner {
             copies: Vec::new(),
             walking: HashMap::new(),
             restart: false,
+            input: GameInput { mouse: [0.5, 0.5], ..Default::default() },
         };
         r.install().map_err(|e| e.to_string())?;
         Ok(r)
@@ -168,7 +205,7 @@ impl Runner {
     fn install(&self) -> mlua::Result<()> {
         let lua = &self.lua;
         let gabe = lua.create_table()?;
-        for k in ["_keys", "_entities", "_cmds", "_trace", "_vars", "_mine", "_shown", "_starts", "_sounds", "_solid", "_signals", "_marks", "_own", "_wires"] {
+        for k in ["_keys", "_entities", "_cmds", "_trace", "_vars", "_mine", "_shown", "_starts", "_sounds", "_solid", "_signals", "_marks", "_own", "_wires", "_mouse", "_pad"] {
             gabe.set(k, lua.create_table()?)?;
         }
         gabe.set("_time", 0.0)?;
@@ -284,6 +321,20 @@ impl Runner {
         }
         g.set("_keys", k)?;
         g.set("_time", self.time)?;
+        let m = self.lua.create_table()?;
+        m.set("x", self.input.mouse[0])?;
+        m.set("y", self.input.mouse[1])?;
+        m.set("over", self.input.mouse_over)?;
+        if let Some(id) = self.input.mouse_thing {
+            m.set("id", id)?;
+            m.set("thing", format!("#{id}"))?;
+        }
+        g.set("_mouse", m)?;
+        let p = self.lua.create_table()?;
+        for (name, v) in PAD_AXES.iter().zip(self.input.pad) {
+            p.set(*name, v)?;
+        }
+        g.set("_pad", p)?;
         let all = self.lua.create_table()?;
         let solid = self.lua.create_table()?;
         for t in &self.stage.things {
@@ -319,6 +370,13 @@ impl Runner {
             }
         }
         Ok(())
+    }
+
+    /// The mouse and a gamepad for the next frames (`gabe.mouse`,
+    /// `gabe.mouse_thing`, `gabe.mouse_on`, `gabe.pad`); their buttons are
+    /// keys ([`INPUT_BUTTONS`]).
+    pub fn set_input(&mut self, input: GameInput) {
+        self.input = input;
     }
 
     /// One frame: the player moves with the keys, every patch runs (start

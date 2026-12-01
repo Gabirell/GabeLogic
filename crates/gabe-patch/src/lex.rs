@@ -141,8 +141,23 @@ pub fn starts_closing(line: &str) -> bool {
 pub fn indent(code: &str, start: i32) -> String {
     let mut depth = start;
     let mut out = Vec::new();
+    // Inside a long comment (`--[[ ... ]]`, the layout): kept as written,
+    // never counted (a box called `repeat` is no block).
+    let mut in_comment = false;
     for raw in code.lines() {
         let line = raw.trim();
+        if in_comment {
+            out.push(line.to_string());
+            if line.contains("]]") {
+                in_comment = false;
+            }
+            continue;
+        }
+        if line.starts_with("--[[") && !line.contains("]]") {
+            out.push(format!("{}{}", "    ".repeat(depth.max(0) as usize), line));
+            in_comment = true;
+            continue;
+        }
         if line.is_empty() {
             out.push(String::new());
             continue;
@@ -328,6 +343,12 @@ pub fn is_name(s: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_long_comment_is_never_indented_or_counted() {
+        let code = "function update(self)\nx()\nend\n--[[ layout\n@1 repeat 0 0\n@2 if 0 0\n]]\ny()";
+        assert_eq!(indent(code, 0), "function update(self)\n    x()\nend\n--[[ layout\n@1 repeat 0 0\n@2 if 0 0\n]]\ny()");
+    }
 
     #[test]
     fn slugs() {

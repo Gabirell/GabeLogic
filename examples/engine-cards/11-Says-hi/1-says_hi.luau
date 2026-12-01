@@ -7,7 +7,7 @@ function update(self, dt)
     if n1 and not self._n1 then
         -- Turn to face [2]
         local t2 = gabe.find("#2" --[[Player]])
-        if t2 then self.yaw = math.deg(math.atan2(t2.x - self.x, t2.z - self.z)) end
+        if t2 then self.yaw = math.deg((math.atan2 or math.atan)(t2.x - self.x, t2.z - self.z)) end
         -- Show text on screen [3]
         gabe.show_text("Hi!", 3, "bottom", self.id)
         -- Play movement [4]

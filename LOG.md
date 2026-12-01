@@ -2,6 +2,43 @@
 
 Newest first. Each entry: what was done, what was measured, the commit.
 
+## 2026-12-01: 1.2, more boxes (time, memory, lists, mouse, gamepad)
+
+Gabriel: "continue with the roadmap" (ROADMAP 4). Item 3 (3D stage through
+the MCP) is mostly answered by running inside Gabe Engine.
+- **Mouse and gamepad, the same as Gabe Engine's** (made there first,
+  engine commit 2c04308): `GameInput`, `Runner::set_input`, `PAD_AXES`,
+  `INPUT_BUTTONS`; prelude `gabe.mouse`, `gabe.mouse_thing`,
+  `gabe.mouse_on`, `gabe.pad`; buttons are keys (MouseLeft, PadA...). The
+  engine's boxes Clicked, Mouse on it, Mouse across, Mouse up, Gamepad
+  stick come through `tools/engine-export` (76 engine boxes now; Turn to
+  face now has the engine's own `(math.atan2 or math.atan)`, so two
+  engine-card examples were written again). The app: the stage gives the
+  mouse (`stage_view_mouse`: where, the thing under it, its buttons);
+  gamepads with gilrs (`app/src/pad.rs`, as the engine's).
+- **Type `List`** (violet, three bars): typed `apple, pear, 3` → `{
+  "apple", "pear", 3 }` and back; shown on wires as `[apple, pear, 3]`
+  (also in the engine's `show_value`).
+- **18 boxes** (`boxes/gabelogic`): Time (One after another, Again and
+  again, Not too often, Once after, Start timer, Seconds since), Memory
+  (Remember, Remembered, Each time the other, Count up, Add to remembered
+  list), Lists (List, Item of list, Size of list, Random item, List has),
+  Random pick (weights), Random whole number. Prelude helpers
+  `gabe.item`, `any_item`, `has`, `remember`, `recall`, `add_to`,
+  `weighted` (also in the engine's prelude).
+- Found on the way: the indenter counted words inside the layout comment
+  (a box called `repeat` opened a block): long comments are now skipped,
+  and the box is `again_and_again`. *One after another* began with its
+  first output, so wired it could not be read back: its first part is now
+  a `do ... end` block; the new tests read every wired patch back.
+- Example `live/click-and-count`; GUIDE "Time, memory, lists, mouse and
+  gamepad (1.2)" with `docs/shots/click-and-count.png`.
+- Measured: tests 33 (new `tests/boxes_1_2.rs`: sequence timing 0.3/1.0/1.7
+  s, cooldown 3 ticks in 2.5 s, once-after once, repeat 3, toggle on/off/on,
+  list goes round red/green/blue/red, remembered bag has key and size 2,
+  weights 1:0:0 → 300/0/0 and 3:1:0 → about 3:1, clicks only on itself
+  and only on a new press, stick read); `--check` 26/26.
+
 ## 2026-11-30 (late night): 1.1, sub-patches
 
 Gabriel: "Continue until finishing v1. After that continue working with

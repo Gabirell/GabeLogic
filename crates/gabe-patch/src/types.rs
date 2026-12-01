@@ -23,9 +23,12 @@ pub enum Type {
     Thing,
     /// Anything but an event.
     Any,
+    /// Several values in order, a Luau table `{ "apple", "pear", 3 }`;
+    /// typed as "apple, pear, 3".
+    List,
 }
 
-pub const ALL: [Type; 8] = [Type::Event, Type::Number, Type::Bool, Type::Text, Type::Vector, Type::Colour, Type::Thing, Type::Any];
+pub const ALL: [Type; 9] = [Type::Event, Type::Number, Type::Bool, Type::Text, Type::Vector, Type::Colour, Type::Thing, Type::Any, Type::List];
 
 impl Type {
     pub fn word(self) -> &'static str {
@@ -38,6 +41,7 @@ impl Type {
             Type::Colour => "colour",
             Type::Thing => "thing",
             Type::Any => "any",
+            Type::List => "list",
         }
     }
 
@@ -51,6 +55,7 @@ impl Type {
             "colour" | "color" => Type::Colour,
             "thing" => Type::Thing,
             "any" => Type::Any,
+            "list" | "array" => Type::List,
             _ => return None,
         })
     }
@@ -76,6 +81,7 @@ impl Type {
             Type::Colour => [250, 220, 90],
             Type::Thing => [250, 175, 70],
             Type::Any => [180, 180, 190],
+            Type::List => [190, 140, 250],
         }
     }
 

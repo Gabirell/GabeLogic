@@ -118,6 +118,14 @@ pub fn port_dot(shapes: &mut Vec<Shape>, c: Pos2, t: Type, r: f32, filled: bool,
             }
         }
         Type::Any => shapes.push(Shape::circle_stroke(c, r, st)),
+        Type::List => {
+            // Three stacked bars: several things in a row.
+            for k in [-1.0, 0.0, 1.0] {
+                let bar = egui::Rect::from_center_size(c + Vec2::new(0.0, k * r * 0.75), Vec2::new(r * 2.0, r * 0.5));
+                shapes.push(Shape::rect_filled(bar, Rounding::same(1.0), if filled || k == 0.0 { col } else { fill }));
+                shapes.push(Shape::rect_stroke(bar, Rounding::same(1.0), Stroke::new(1.0_f32, col)));
+            }
+        }
     }
 }
 
@@ -148,7 +156,7 @@ fn fonts(ctx: &egui::Context) {
 }
 
 /// The order groups are listed in (others follow, as found).
-pub const GROUP_ORDER: [&str; 14] = ["Events", "Logic", "Movement", "Scene", "Animation", "Screen", "Sound", "Values", "Numbers", "Maths", "Text", "Vectors", "Colours", "Code"];
+pub const GROUP_ORDER: [&str; 17] = ["Events", "Logic", "Time", "Memory", "Movement", "Scene", "Animation", "Screen", "Sound", "Values", "Numbers", "Maths", "Text", "Lists", "Vectors", "Colours", "Code"];
 
 /// The whole editor's look (panels, buttons), dark and rounded.
 pub fn apply(ctx: &egui::Context) {

@@ -106,7 +106,29 @@ pub fn literal(ty: Type, text: &str, names: Names) -> Result<String, String> {
             }
         }
         Type::Event => String::new(),
+        Type::List => {
+            let items: Vec<String> = list_items(t).iter().map(|i| item_literal(i)).collect();
+            if items.is_empty() {
+                "{}".into()
+            } else {
+                format!("{{ {} }}", items.join(", "))
+            }
+        }
     })
+}
+
+/// A list as typed ("apple, pear, 3") → its items, trimmed (empty: none).
+pub fn list_items(t: &str) -> Vec<String> {
+    t.split(',').map(|i| i.trim().to_string()).filter(|i| !i.is_empty()).collect()
+}
+
+/// One item of a typed list: a number or true/false as it is, else text.
+fn item_literal(i: &str) -> String {
+    if i.parse::<f64>().is_ok() || i == "true" || i == "false" {
+        i.to_string()
+    } else {
+        lex::write_string(i)
+    }
 }
 
 /// "1, 2, 3" → three numbers as typed.

@@ -834,7 +834,63 @@ pub fn typed_value(ty: Type, c: &str) -> Option<String> {
             }
         }
         Type::Event => None,
+        Type::List => {
+            let inner = c.strip_prefix('{')?.strip_suffix('}')?.trim();
+            let mut out = Vec::new();
+            for part in split_items(inner)? {
+                let part = part.trim();
+                if part.parse::<f64>().is_ok() || part == "true" || part == "false" {
+                    out.push(part.to_string());
+                } else {
+                    let text = lex::read_string(part)?;
+                    // A comma inside an item cannot be typed back.
+                    if text.contains(',') || text.trim() != text || text.is_empty() {
+                        return None;
+                    }
+                    out.push(text);
+                }
+            }
+            Some(out.join(", "))
+        }
     }
+}
+
+/// The items of a table's inside, split at the commas outside strings
+/// (`"a, b", 3` → two); None if a string is not closed.
+fn split_items(inner: &str) -> Option<Vec<String>> {
+    let mut parts = Vec::new();
+    let mut cur = String::new();
+    let mut quote: Option<char> = None;
+    let mut escaped = false;
+    for ch in inner.chars() {
+        match quote {
+            Some(q) => {
+                cur.push(ch);
+                if escaped {
+                    escaped = false;
+                } else if ch == '\\' {
+                    escaped = true;
+                } else if ch == q {
+                    quote = None;
+                }
+            }
+            None => match ch {
+                '"' | '\'' => {
+                    quote = Some(ch);
+                    cur.push(ch);
+                }
+                ',' => parts.push(std::mem::take(&mut cur)),
+                _ => cur.push(ch),
+            },
+        }
+    }
+    if quote.is_some() {
+        return None;
+    }
+    if !cur.trim().is_empty() {
+        parts.push(cur);
+    }
+    Some(parts)
 }
 
 #[cfg(test)]
@@ -862,6 +918,9 @@ mod tests {
         assert_eq!(typed_value(Type::Thing, "(\"#\" .. self.id)").unwrap(), "self");
         assert_eq!(typed_value(Type::Number, "2.5").unwrap(), "2.5");
         assert_eq!(typed_value(Type::Vector, "{ x = 1, y = 0, z = -2 }").unwrap(), "1, 0, -2");
+        assert_eq!(typed_value(Type::List, "{ \"apple\", \"pear\", 3, true }").unwrap(), "apple, pear, 3, true");
+        assert_eq!(typed_value(Type::List, "{}").unwrap(), "");
+        assert_eq!(typed_value(Type::List, "{ \"a, b\" }"), None);
         assert!(typed_value(Type::Number, "a + 1").is_none());
     }
 }
