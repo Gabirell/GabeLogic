@@ -2,6 +2,29 @@
 
 Newest first. Each entry: what was done, what was measured, the commit.
 
+## 2026-12-01: 1.4, search in the code; click the code to pick a box
+
+ROADMAP 6.
+- `code_view::code_panel` (with `CodeSearch`, `CodeOut`): a find line
+  (matches marked by splitting the coloured pieces, the current one
+  brighter, "n of m", Enter / ⏶ ⏷, not minding capitals); a click in the
+  code picks the box whose lines it is in (`box_at`: a value box's own
+  `local …_<id>` line, the marker on the line, else the nearest above);
+  a box picked elsewhere scrolls the code to it (`marker_at`) and lights
+  its marker. `CanvasState::reveal` picks a box (or its closed group) and
+  brings it into view. `CodeOut` gives the search line, the current match
+  and the visible code on screen, for a host's UI checks. `code_editor`
+  stays as it was.
+- Found on the way, in Gabe Engine: the code sat in a second scroll area
+  with no height of its own, so it never scrolled (its column runs on
+  under the Console): the engine now ends it where the canvas ends. And a
+  whole search typed in one frame found nothing yet that frame (matches
+  are found before the typing is read): the jump now waits for a match.
+- Measured: tests `a_place_in_the_code_names_its_box`,
+  `search_finds_every_place_not_minding_case` (marking keeps every byte in
+  order); `--check` 26/26. In Gabe Engine: UI check 40 (type "Set size [",
+  click the match: Set size is picked).
+
 ## 2026-12-01: 1.3, comment frames
 
 ROADMAP 5.

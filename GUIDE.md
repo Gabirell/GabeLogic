@@ -160,6 +160,21 @@ box = {
 it; `{out:then}` (in actions and events) is where the next boxes go;
 `{id}` is the box's own number.
 
+## Finding things in the code (1.4)
+
+![Search in the code: clicking the found line picks Mix colours on the canvas](docs/shots/code-search.png)
+
+- **Search:** type in the line above the code (🔍 *find in the code*).
+  Every place it is found is marked, the current one brighter; it says
+  "2 of 5". **Enter** or **⏷** goes to the next, **⏶** to the one before;
+  the code scrolls there. Capital letters do not matter.
+- **Click the code to pick a box:** click a box's marker line (`-- Set
+  colour [6]`) or a line under it and that box is picked on the canvas and
+  brought into view (a box inside a closed group: the group). A value
+  box's own line (`local mix_colours_5 = …`) picks that value box.
+- **Pick a box to find its code:** pick a box on the canvas and the code
+  scrolls to its lines; its marker lights up.
+
 ## Comment frames (1.3)
 
 ![Two comment frames on the Breathing lamp](docs/shots/frames.png)

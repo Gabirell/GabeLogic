@@ -43,6 +43,8 @@ enum CodeState {
 }
 
 pub struct App {
+    /// The code panel's search, and the box it last showed.
+    code_search: code_view::CodeSearch,
     /// The game's mouse over the stage (last frame) and gamepads.
     mouse: stage_view::StageMouse,
     pads: crate::pad::Pads,
@@ -119,6 +121,7 @@ impl App {
             message: String::new(),
             mouse: Default::default(),
             pads: crate::pad::Pads::new(),
+            code_search: Default::default(),
             examples,
             import_path: String::new(),
             show_import: false,
@@ -478,7 +481,11 @@ impl App {
             };
             ui.label(RichText::new(txt).small().color(col)).on_hover_text("Change the code and the boxes follow; change the boxes and the code follows. Code that is no box becomes a Luau code box.");
         });
-        let resp = code_view::code_editor(ui, &mut self.code, "code");
+        let out = code_view::code_panel(ui, &mut self.code, "code", &mut self.code_search, self.canvas.selected);
+        if let Some(id) = out.pick {
+            self.canvas.reveal = Some(id);
+        }
+        let resp = out.response;
         if resp.changed() {
             let names = |id: u64| stage.name_of(id);
             if let Some(p) = self.project.patches.get(self.current).cloned() {

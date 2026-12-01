@@ -102,11 +102,13 @@ pub struct CanvasState {
     pub open: Option<u64>,
     /// The comment frame a right-click was on.
     menu_frame: Option<u64>,
+    /// Bring this box into view and pick it (a click on its code).
+    pub reveal: Option<u64>,
 }
 
 impl Default for CanvasState {
     fn default() -> Self {
-        CanvasState { offset: vec2(60.0, 60.0), zoom: 1.0, selected: None, drag: Drag::None, drag_before: None, finder: None, edit: None, menu_world: [0.0, 0.0], fit: true, fit_frames: 0, multi: BTreeSet::new(), open: None, menu_frame: None }
+        CanvasState { offset: vec2(60.0, 60.0), zoom: 1.0, selected: None, drag: Drag::None, drag_before: None, finder: None, edit: None, menu_world: [0.0, 0.0], fit: true, fit_frames: 0, multi: BTreeSet::new(), open: None, menu_frame: None, reveal: None }
     }
 }
 
@@ -383,6 +385,19 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     let geos: Vec<(usize, u64, Geo)> = order.iter().filter(|&&i| !hidden.contains(&p.nodes[i].id)).filter_map(|&i| lib.get(&p.nodes[i].kind).map(|d| (i, p.nodes[i].id, geo(&p.nodes[i], d, origin, z)))).collect();
     let ggeos: Vec<(u64, Geo)> = p.groups.iter().filter(|g| Some(g.id) != open).map(|g| (g.id, group_geo(p, g, lib, origin, z))).collect();
     let geo_of = |id: u64| geos.iter().find(|(_, nid, _)| *nid == id).map(|(_, _, g)| g).or_else(|| ggeos.iter().find(|(gid, _)| *gid == id).map(|(_, g)| g));
+    // A box picked from its code: pick it (or the closed group it is in)
+    // and bring it into view.
+    if let Some(id) = st.reveal.take().filter(|id| p.node(*id).is_some() || p.group(*id).is_some()) {
+        let shown_id = p.group_of(id).filter(|g| Some(g.id) != open).map(|g| g.id).unwrap_or(id);
+        if let Some(g) = geo_of(shown_id) {
+            if !rect.shrink(40.0).contains_rect(g.rect) {
+                st.offset += rect.center() - g.rect.center();
+                ui.ctx().request_repaint();
+            }
+        }
+        st.selected = Some(shown_id);
+        st.multi.clear();
+    }
 
     // What is under the pointer: a port first, then a box.
     let port_at = |q: Pos2| -> Option<(u64, String, bool, Type, Pos2)> {
