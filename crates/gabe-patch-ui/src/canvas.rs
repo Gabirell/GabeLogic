@@ -926,10 +926,15 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
             }
         }
         if bb.is_positive() {
-            let fr = bb.expand((18.0 + 22.0 * depth as f32) * z);
+            // Each level further out by the same few pixels at any zoom, so
+            // the titles never sit on one another.
+            let fr = bb.expand(18.0 * z + 24.0 * depth as f32);
             painter.rect(fr, Rounding::same(12.0 * z), Color32::from_rgba_unmultiplied(120, 140, 200, 14), Stroke::new(1.5_f32, Color32::from_rgb(120, 140, 200)));
             let name = if depth == 0 { format!("▣ {}   (Esc closes it)", g.name) } else { format!("▣ {}", g.name) };
-            painter.text(fr.left_top() + vec2(10.0 * z, -4.0 * z), Align2::LEFT_BOTTOM, name, FontId::proportional(13.0 * z.clamp(0.8, 1.2)), Color32::from_rgb(160, 175, 225));
+            let galley = painter.layout_no_wrap(name, FontId::proportional(12.0), Color32::from_rgb(170, 185, 235));
+            let at = fr.left_top() + vec2(10.0, -galley.size().y - 3.0);
+            painter.rect_filled(Rect::from_min_size(at - vec2(4.0, 1.0), galley.size() + vec2(8.0, 2.0)), Rounding::same(4.0), style::CANVAS);
+            painter.galley(at, galley, Color32::from_rgb(170, 185, 235));
         }
     }
     painter.extend(shapes);
