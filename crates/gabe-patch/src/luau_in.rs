@@ -139,15 +139,21 @@ pub fn read(text: &str, lib: &Library, names: Names, prev: Option<&Patch>) -> Re
     }
     // Groups (sub-patches), from the layout: their boxes that are still
     // here; a group left with fewer than two goes.
+    // A group's members are boxes or other groups (a group inside a group).
+    let group_ids: Vec<u64> = r.layout.iter().filter(|(_, e)| e.kind == luau_out::GROUP_KIND).map(|(id, _)| *id).collect();
+    let mut taken: Vec<u64> = Vec::new();
     for (id, e) in &r.layout {
         if e.kind != luau_out::GROUP_KIND {
             continue;
         }
-        let members: Vec<u64> = e.members.clone().unwrap_or_default().into_iter().filter(|m| r.patch.node(*m).is_some() && r.patch.group_of(*m).is_none()).collect();
-        if members.len() >= 2 {
-            r.patch.groups.push(crate::patch::Group { id: *id, name: e.name.clone().unwrap_or_else(|| "Group".into()), pos: e.pos, members, icon: e.icon.clone(), note: e.note.clone() });
-            r.patch.next_id = r.patch.next_id.max(*id);
-        }
+        let members: Vec<u64> = e.members.clone().unwrap_or_default().into_iter().filter(|m| (r.patch.node(*m).is_some() || group_ids.contains(m)) && m != id && !taken.contains(m)).collect();
+        taken.extend(members.iter().copied());
+        r.patch.groups.push(crate::patch::Group { id: *id, name: e.name.clone().unwrap_or_else(|| "Group".into()), pos: e.pos, members, icon: e.icon.clone(), note: e.note.clone() });
+        r.patch.next_id = r.patch.next_id.max(*id);
+    }
+    // A group left with fewer than two goes (its one member stays).
+    while let Some(g) = r.patch.groups.iter().find(|g| g.members.iter().filter(|m| r.patch.node(**m).is_some() || r.patch.group(**m).is_some()).count() < 2).map(|g| g.id) {
+        r.patch.take_apart(g);
     }
     // Comment frames, from the layout.
     for (id, e) in &r.layout {

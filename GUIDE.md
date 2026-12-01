@@ -160,6 +160,18 @@ box = {
 it; `{out:then}` (in actions and events) is where the next boxes go;
 `{id}` is the box's own number.
 
+## A group inside a group (1.6)
+
+Groups can hold groups: pick a closed group and other boxes beside it
+(Shift-click) and press **⌘G**. Open the outer one (double-click, or pick
+it and press **Enter**): the inner one shows as a closed box among the
+others; open it too and its boxes show, in a frame inside the outer
+frame. **Esc** closes one level at a time. *Take apart* an inner group and
+its boxes go into the outer one; take the outer apart and the inner stays
+as it is. The ports of a group are the wires crossing its edge from any
+box inside it, however deep. As always, the code is the same with or
+without groups.
+
 ## Boxes of your own: Save this box as… (1.5)
 
 ![Save this box as…: naming a box of one's own](docs/shots/save-box.png)
@@ -298,8 +310,8 @@ gabelogic --project DIR --frames 100 --keys D:0-80 --select 3 \
 
 ## What this version does not do yet (plain)
 
-- **Sub-patches** are in 1.1 (above), but not inside one another, and a
-  group is not reused in several places (ROADMAP).
+- **Sub-patches** are in 1.1, groups inside groups in 1.6; a group is not
+  yet reused in several places (ROADMAP).
 - The stage is a **flat test stage**, seen from above. It has no physics,
   so *Is hit*, *Falls when hit* and *Limps when hit* never fire here (they
   do in Gabe Engine). Movements are only named in the Console.

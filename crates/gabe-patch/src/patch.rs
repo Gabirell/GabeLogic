@@ -171,46 +171,102 @@ impl Patch {
     }
 
     /// The group a box is in.
+    /// The group a box (or a group) is directly in.
     pub fn group_of(&self, node: u64) -> Option<&Group> {
         self.groups.iter().find(|g| g.members.contains(&node))
     }
 
-    /// Make one box of `members` (boxes not in a group yet): a group placed
-    /// where they were, named `name`. Its id.
+    /// The groups a box or group is in, innermost first.
+    pub fn ancestors(&self, id: u64) -> Vec<u64> {
+        let mut out = Vec::new();
+        let mut at = id;
+        while let Some(g) = self.group_of(at) {
+            if out.contains(&g.id) {
+                break;
+            }
+            out.push(g.id);
+            at = g.id;
+        }
+        out
+    }
+
+    /// Every box inside a group, through the groups inside it (in order).
+    pub fn leaves(&self, id: u64) -> Vec<u64> {
+        let mut out = Vec::new();
+        let mut todo = vec![id];
+        let mut seen = Vec::new();
+        while let Some(x) = todo.pop() {
+            if seen.contains(&x) {
+                continue;
+            }
+            seen.push(x);
+            match self.group(x) {
+                Some(g) => todo.extend(g.members.iter().rev().copied()),
+                None if self.node(x).is_some() => out.push(x),
+                None => {}
+            }
+        }
+        out
+    }
+
+    /// Make one box of `members` (boxes, or groups: a group inside a
+    /// group), all side by side in the same place (in no group, or in the
+    /// same one): a group placed where they were, named `name`, inside
+    /// that same group. Its id.
     pub fn make_group(&mut self, members: &[u64], name: &str) -> Result<u64, String> {
-        let mut ms: Vec<u64> = members.iter().copied().filter(|m| self.node(*m).is_some()).collect();
+        let mut ms: Vec<u64> = members.iter().copied().filter(|m| self.node(*m).is_some() || self.group(*m).is_some()).collect();
         ms.sort();
         ms.dedup();
         if ms.len() < 2 {
             return Err("pick two boxes or more (Shift-click, or Shift-drag round them)".into());
         }
-        if let Some(m) = ms.iter().find(|m| self.group_of(**m).is_some()) {
-            return Err(format!("box {m} is in a group already: take that one apart first"));
+        let parent = self.group_of(ms[0]).map(|g| g.id);
+        if ms.iter().any(|m| self.group_of(*m).map(|g| g.id) != parent) {
+            return Err("those boxes are not side by side: some are inside a group the others are not in".into());
+        }
+        if let Some(pg) = parent.and_then(|pid| self.group(pid)) {
+            if pg.members.iter().all(|m| ms.contains(m)) {
+                return Err(format!("those are already one group, \"{}\"", pg.name));
+            }
         }
         let (mut x, mut y) = (f32::MAX, f32::MAX);
         for m in &ms {
-            let n = self.node(*m).unwrap();
-            x = x.min(n.pos[0]);
-            y = y.min(n.pos[1]);
+            let pos = self.node(*m).map(|n| n.pos).or_else(|| self.group(*m).map(|g| g.pos)).unwrap_or([0.0, 0.0]);
+            x = x.min(pos[0]);
+            y = y.min(pos[1]);
         }
         let id = self.fresh_id();
         let name = if name.trim().is_empty() { "Group".to_string() } else { name.trim().to_string() };
-        self.groups.push(Group { id, name, pos: [x, y], members: ms, icon: None, note: None });
+        self.groups.push(Group { id, name, pos: [x, y], members: ms.clone(), icon: None, note: None });
+        // In the group they were in, the new group stands for them.
+        if let Some(pg) = parent.and_then(|pid| self.group_mut(pid)) {
+            pg.members.retain(|m| !ms.contains(m));
+            pg.members.push(id);
+        }
         Ok(id)
     }
 
-    /// Take a group apart: it goes, its boxes stay where they are.
+    /// Take a group apart: it goes; its boxes (and groups) stay where they
+    /// are, in the group it was in.
     pub fn take_apart(&mut self, id: u64) -> Option<Group> {
         let i = self.groups.iter().position(|g| g.id == id)?;
-        Some(self.groups.remove(i))
+        let g = self.groups.remove(i);
+        if let Some(pg) = self.groups.iter_mut().find(|p| p.members.contains(&id)) {
+            pg.members.retain(|m| *m != id);
+            pg.members.extend(g.members.iter().copied());
+        }
+        Some(g)
     }
 
     /// A group's ports: the wires crossing its edge, inputs (into one of
     /// its boxes from outside) then outputs (from one of its boxes to
     /// outside), each once, in the order of the boxes.
     pub fn edge_ports(&self, id: u64) -> (Vec<EdgePort>, Vec<EdgePort>) {
-        let Some(g) = self.group(id) else { return (vec![], vec![]) };
-        let inside = |n: u64| g.members.contains(&n);
+        if self.group(id).is_none() {
+            return (vec![], vec![]);
+        }
+        let leaves = self.leaves(id);
+        let inside = |n: u64| leaves.contains(&n);
         let mut ins: Vec<EdgePort> = Vec::new();
         let mut outs: Vec<EdgePort> = Vec::new();
         for w in &self.wires {
@@ -227,7 +283,7 @@ impl Patch {
                 }
             }
         }
-        let rank = |m: u64| g.members.iter().position(|x| *x == m).unwrap_or(0);
+        let rank = |m: u64| leaves.iter().position(|x| *x == m).unwrap_or(0);
         ins.sort_by_key(|e| rank(e.member));
         outs.sort_by_key(|e| rank(e.member));
         (ins, outs)
@@ -251,11 +307,14 @@ impl Patch {
     pub fn remove(&mut self, id: u64) {
         self.nodes.retain(|n| n.id != id);
         self.wires.retain(|w| w.from != id && w.to != id);
-        // Out of its group; a group left with one box or none goes.
+        // Out of its group; a group left with one box or none goes (what
+        // is left in it goes to the group it was in).
         for g in &mut self.groups {
             g.members.retain(|m| *m != id);
         }
-        self.groups.retain(|g| g.members.len() >= 2);
+        while let Some(g) = self.groups.iter().find(|g| g.members.len() < 2).map(|g| g.id) {
+            self.take_apart(g);
+        }
     }
 
     /// The wire into an input, if any.

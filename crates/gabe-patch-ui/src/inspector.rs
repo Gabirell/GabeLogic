@@ -31,7 +31,7 @@ pub fn inspector(ui: &mut Ui, p: &mut Patch, id: u64, lib: &Library, stage: &Sta
     egui::Grid::new(("looks", id)).num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
         ui.label("Name");
         let mut t = n.title.clone().unwrap_or_default();
-        if ui.add(egui::TextEdit::singleline(&mut t).hint_text(&d.name).desired_width(170.0)).changed() {
+        if ui.add(egui::TextEdit::singleline(&mut t).id_salt(("box_name", id)).hint_text(&d.name).desired_width(170.0)).changed() {
             p.node_mut(id).unwrap().title = Some(t.clone()).filter(|s| !s.trim().is_empty());
             changed = true;
         }
@@ -39,7 +39,7 @@ pub fn inspector(ui: &mut Ui, p: &mut Patch, id: u64, lib: &Library, stage: &Sta
         ui.label("Icon");
         ui.horizontal(|ui| {
             let mut t = n.icon.clone().unwrap_or_default();
-            if ui.add(egui::TextEdit::singleline(&mut t).hint_text("emoji or word").desired_width(90.0)).changed() {
+            if ui.add(egui::TextEdit::singleline(&mut t).id_salt(("box_icon", id)).hint_text("emoji or word").desired_width(90.0)).changed() {
                 p.node_mut(id).unwrap().icon = Some(t.clone()).filter(|s| !s.trim().is_empty());
                 changed = true;
             }
@@ -61,7 +61,7 @@ pub fn inspector(ui: &mut Ui, p: &mut Patch, id: u64, lib: &Library, stage: &Sta
         ui.end_row();
         ui.label("Note");
         let mut t = n.note.clone().unwrap_or_default();
-        if ui.add(egui::TextEdit::multiline(&mut t).hint_text("for people reading").desired_rows(1).desired_width(170.0)).changed() {
+        if ui.add(egui::TextEdit::multiline(&mut t).id_salt(("box_note", id)).hint_text("for people reading").desired_rows(1).desired_width(170.0)).changed() {
             p.node_mut(id).unwrap().note = Some(t.clone()).filter(|s| !s.trim().is_empty());
             changed = true;
         }
@@ -129,9 +129,9 @@ pub fn inspector(ui: &mut Ui, p: &mut Patch, id: u64, lib: &Library, stage: &Sta
                 }
                 _ => {
                     if code_port || v.contains('\n') {
-                        ui.add(egui::TextEdit::multiline(&mut v).code_editor().desired_rows(4).desired_width(220.0));
+                        ui.add(egui::TextEdit::multiline(&mut v).id_salt(("box_value", id, &port.id)).code_editor().desired_rows(4).desired_width(220.0));
                     } else {
-                        ui.add(egui::TextEdit::singleline(&mut v).desired_width(170.0));
+                        ui.add(egui::TextEdit::singleline(&mut v).id_salt(("box_value", id, &port.id)).desired_width(170.0));
                     }
                 }
             }

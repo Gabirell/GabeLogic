@@ -2,6 +2,36 @@
 
 Newest first. Each entry: what was done, what was measured, the commit.
 
+## 2026-12-01: 1.6, a group inside a group
+
+ROADMAP 1 (the half left).
+- `gabe-patch`: a group's members are boxes or groups; `ancestors`,
+  `leaves`; `make_group` takes boxes and groups side by side (same group or
+  none; not all of a group's own); `take_apart` puts members into the
+  group it was in; `remove` dissolves a group left with one member into its
+  own; `edge_ports` from every box inside. Layout: members may be group
+  ids; read back in any order; a group left with fewer than two goes.
+- Canvas: `open` is the innermost open group, the open path its
+  ancestors; each box or group shows as its outermost closed group
+  (`visible`); frames round every open level; Esc and the menu close one
+  level; band and Shift-click pick groups too; Enter opens the picked
+  group (not Tab: egui moves focus with Tab, and the canvas then thinks
+  you are typing).
+- A double-click on the canvas counts only when both clicks were on the
+  canvas at the same spot: egui counts any two clicks within 0.3 s,
+  anywhere, so a click in the code then a quick click on a box opened the
+  box's rename window, which took the typing. Found by UI check 41 failing
+  only after check 39 (the clicks came a few fast frames apart).
+- Inspector fields have ids of their own (box id + field): egui numbers
+  unnamed fields by place, so as the panel changed height a field could
+  inherit another's keyboard focus; typing a new box's name once went into
+  the box's Name. The Save name line asks for the keyboard until it has it.
+- Measured: test `a_group_inside_a_group_keeps_the_code_and_comes_back`
+  (same code; back warm and cold; ancestors and leaves; across groups
+  refused; taking apart inner and outer); `--check` 26/26. In Gabe Engine:
+  UI check 42 (two levels by ⌘G, open each with Enter, Esc out level by
+  level, code unchanged); UI checks 101/101, two runs in a row.
+
 ## 2026-12-01: 1.5, Save this box as…
 
 ROADMAP 7.

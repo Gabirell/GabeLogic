@@ -262,3 +262,46 @@ fn a_box_saved_from_the_canvas_reads_back_and_runs_in_a_patch() {
         assert!(r.exact && r.patch.nodes.iter().any(|n| n.kind == "my_go_green"), "{:?}\n{code}", r.notes);
     }
 }
+
+
+/// A group inside a group: still only looks (the code is the same); both
+/// come back from the layout, warm and cold; the outer one's ports are the
+/// wires crossing its edge from any box inside, however deep; taking the
+/// outer apart leaves the inner one; taking the inner apart puts its boxes
+/// in the outer.
+#[test]
+fn a_group_inside_a_group_keeps_the_code_and_comes_back() {
+    let lib = lib();
+    let (mut p, s) = door();
+    let names = |id: u64| s.name_of(id);
+    let before = luau_out::compile(&p, &lib, &names).unwrap();
+    let all: Vec<u64> = p.nodes.iter().filter(|n| n.kind != "gets_near").map(|n| n.id).collect();
+    assert!(all.len() >= 3, "{all:?}");
+    let inner = p.make_group(&all[..2], "Inner").unwrap();
+    let outer = p.make_group(&[inner, all[2]], "Outer").unwrap();
+    assert_eq!(p.group_of(inner).map(|g| g.id), Some(outer));
+    assert_eq!(p.ancestors(all[0]), vec![inner, outer]);
+    assert_eq!(p.leaves(outer).len(), 3);
+    assert!(p.make_group(&[all[0], all[2]], "Across").is_err(), "boxes in different groups");
+    let text = luau_out::compile(&p, &lib, &names).unwrap();
+    let code = |t: &str| t.split("--[[ GabeLogic layout").next().unwrap().to_string();
+    assert_eq!(code(&text), code(&before));
+    for prev in [Some(&p), None] {
+        let r = luau_in::read(&text, &lib, &names, prev).unwrap();
+        assert!(r.exact);
+        let mut a = r.patch.groups.clone();
+        let mut b = p.groups.clone();
+        a.sort_by_key(|g| g.id);
+        b.sort_by_key(|g| g.id);
+        assert_eq!(a, b, "the groups did not come back");
+    }
+    let (ins, _) = p.edge_ports(outer);
+    assert!(!ins.is_empty() && ins.iter().all(|e| all.contains(&e.member)), "{ins:?}");
+    // The inner taken apart: its boxes are in the outer now.
+    let mut q = p.clone();
+    q.take_apart(inner);
+    assert_eq!(q.group(outer).unwrap().members.len(), 3);
+    // The outer taken apart: the inner stays, on its own.
+    p.take_apart(outer);
+    assert!(p.group(inner).is_some() && p.group_of(inner).is_none());
+}

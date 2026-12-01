@@ -13,13 +13,14 @@ Ideas are never deleted: answered ones keep their answer.
 | **1.3** | **Comment frames** (ROADMAP 5): coloured areas with a title behind boxes; ⌘J or right-click to make one round picked boxes; title bar drags it with its boxes, corner resizes, colours; kept in the layout comment; example breathing-lamp has two | 2026-12-01 |
 | **1.4** | **Search inside the code** (ROADMAP 6): find line with every match marked, "n of m", Enter / ⏶⏷; click a marker or a box's line to pick it on the canvas (value boxes by their own line); a box picked on the canvas scrolls the code to it | 2026-12-01 |
 | **1.5** | **Box files written from the editor** (ROADMAP 7): Save this box as… (values become its starting values, note its help, a Luau code box's code its own code), `boxes/mine/`; clicking the canvas lets go of the keyboard | 2026-12-01 |
+| **1.6** | **A group inside a group** (ROADMAP 1): groups hold groups, open a level at a time (double-click or Enter, Esc out), ports from any box inside; inspector fields with ids of their own | 2026-12-01 |
 
 ## Next
 
 1. **Sub-patches (macros)** — **done in 1.1** as groups shown as one box
-   (the code is unchanged, so they cannot break a patch). Still to come:
-   a group inside a group; one group used in several places (a Luau
-   `local function` then, as first planned).
+   (the code is unchanged, so they cannot break a patch). A group inside
+   a group: **done in 1.6**. Still to come: one group used in several
+   places (a Luau `local function` then, as first planned).
 2. **Plug into Gabe Engine** — **built 2026-11-30** on the engine's branch
    `luau-gabelogic` (see LOG.md): Luau by default, Lua 5.4 a build switch,
    the prelude helpers, `gabe-patch-ui` in the Logic workspace's GabeLogic

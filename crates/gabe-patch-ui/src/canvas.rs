@@ -104,11 +104,15 @@ pub struct CanvasState {
     menu_frame: Option<u64>,
     /// Bring this box into view and pick it (a click on its code).
     pub reveal: Option<u64>,
+    /// Where the last two clicks on the canvas were: a double-click counts
+    /// only when both were here, at the same spot (egui counts any two
+    /// clicks within 0.3 s, anywhere on screen).
+    clicks: [Option<Pos2>; 2],
 }
 
 impl Default for CanvasState {
     fn default() -> Self {
-        CanvasState { offset: vec2(60.0, 60.0), zoom: 1.0, selected: None, drag: Drag::None, drag_before: None, finder: None, edit: None, menu_world: [0.0, 0.0], fit: true, fit_frames: 0, multi: BTreeSet::new(), open: None, menu_frame: None, reveal: None }
+        CanvasState { offset: vec2(60.0, 60.0), zoom: 1.0, selected: None, drag: Drag::None, drag_before: None, finder: None, edit: None, menu_world: [0.0, 0.0], fit: true, fit_frames: 0, multi: BTreeSet::new(), open: None, menu_frame: None, reveal: None, clicks: [None, None] }
     }
 }
 
@@ -227,12 +231,29 @@ fn resolve(p: &Patch, id: u64, port: &str) -> (u64, String) {
     (id, port.to_string())
 }
 
+/// The open groups: the one open and every group it is inside.
+fn open_path(p: &Patch, open: Option<u64>) -> Vec<u64> {
+    open.map(|o| std::iter::once(o).chain(p.ancestors(o)).collect()).unwrap_or_default()
+}
+
+/// What a box (or group) shows as: itself, or the outermost group round it
+/// that is not open (groups inside groups).
+fn visible(p: &Patch, path: &[u64], id: u64) -> u64 {
+    let mut v = id;
+    for a in p.ancestors(id) {
+        if !path.contains(&a) {
+            v = a;
+        }
+    }
+    v
+}
+
 /// Where a box's port shows: on its closed group's edge when it is hidden
 /// inside one.
-fn shown(p: &Patch, open: Option<u64>, id: u64, port: &str) -> (u64, String) {
-    match p.group_of(id).filter(|g| Some(g.id) != open) {
-        Some(g) => (g.id, EdgePort { member: id, port: port.to_string() }.key()),
-        None => (id, port.to_string()),
+fn shown(p: &Patch, path: &[u64], id: u64, port: &str) -> (u64, String) {
+    match visible(p, path, id) {
+        v if v != id => (v, EdgePort { member: id, port: port.to_string() }.key()),
+        _ => (id, port.to_string()),
     }
 }
 
@@ -381,14 +402,15 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     // Sub-patches: a closed group's boxes hide behind its own box.
     st.open = st.open.filter(|g| p.group(*g).is_some());
     let open = st.open;
-    let hidden: BTreeSet<u64> = p.groups.iter().filter(|g| Some(g.id) != open).flat_map(|g| g.members.iter().copied()).collect();
+    let path = open_path(p, open);
+    let hidden: BTreeSet<u64> = p.nodes.iter().map(|n| n.id).filter(|id| visible(p, &path, *id) != *id).collect();
     let geos: Vec<(usize, u64, Geo)> = order.iter().filter(|&&i| !hidden.contains(&p.nodes[i].id)).filter_map(|&i| lib.get(&p.nodes[i].kind).map(|d| (i, p.nodes[i].id, geo(&p.nodes[i], d, origin, z)))).collect();
-    let ggeos: Vec<(u64, Geo)> = p.groups.iter().filter(|g| Some(g.id) != open).map(|g| (g.id, group_geo(p, g, lib, origin, z))).collect();
+    let ggeos: Vec<(u64, Geo)> = p.groups.iter().filter(|g| !path.contains(&g.id) && visible(p, &path, g.id) == g.id).map(|g| (g.id, group_geo(p, g, lib, origin, z))).collect();
     let geo_of = |id: u64| geos.iter().find(|(_, nid, _)| *nid == id).map(|(_, _, g)| g).or_else(|| ggeos.iter().find(|(gid, _)| *gid == id).map(|(_, g)| g));
     // A box picked from its code: pick it (or the closed group it is in)
     // and bring it into view.
     if let Some(id) = st.reveal.take().filter(|id| p.node(*id).is_some() || p.group(*id).is_some()) {
-        let shown_id = p.group_of(id).filter(|g| Some(g.id) != open).map(|g| g.id).unwrap_or(id);
+        let shown_id = visible(p, &path, id);
         if let Some(g) = geo_of(shown_id) {
             if !rect.shrink(40.0).contains_rect(g.rect) {
                 st.offset += rect.center() - g.rect.center();
@@ -560,7 +582,7 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
             Drag::Band { from } => {
                 if let Some(q) = ptr {
                     let r = Rect::from_two_pos(from, q);
-                    for (_, id, g) in &geos {
+                    for (id, g) in geos.iter().map(|(_, id, g)| (id, g)).chain(ggeos.iter().map(|(id, g)| (id, g))) {
                         if r.intersects(g.rect) {
                             st.multi.insert(*id);
                         }
@@ -605,11 +627,12 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
 
     // Clicks.
     if resp.clicked() {
+        st.clicks = [st.clicks[1], ptr];
         let hit = ptr.and_then(node_at);
         if shift {
             // Shift-click: add a box to the picked ones, or take it out.
-            if let Some(id) = hit.filter(|id| p.node(*id).is_some()) {
-                if let Some(s0) = st.selected.filter(|s0| p.node(*s0).is_some()) {
+            if let Some(id) = hit.filter(|id| p.node(*id).is_some() || p.group(*id).is_some()) {
+                if let Some(s0) = st.selected.filter(|s0| p.node(*s0).is_some() || p.group(*s0).is_some()) {
                     st.multi.insert(s0);
                 }
                 if !st.multi.insert(id) {
@@ -623,8 +646,10 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
         }
         st.finder = None;
     }
-    // A quick second Shift-click is picking, not a double-click.
-    if resp.double_clicked() && !shift {
+    // A quick second Shift-click is picking, not a double-click; and both
+    // clicks must have been here, at the same spot.
+    let same_spot = matches!(st.clicks, [Some(a), Some(b)] if a.distance(b) < 8.0);
+    if resp.double_clicked() && !shift && same_spot {
         if let Some(q) = ptr {
             if let Some(g) = node_at(q).filter(|id| p.group(*id).is_some()) {
                 // Open the group: its boxes in place, the rest as before.
@@ -650,7 +675,7 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     let menu_node = st.selected;
     let menu_frame = st.menu_frame.and_then(|f| p.frame(f)).cloned();
     let menu_world = st.menu_world;
-    let picked: Vec<u64> = st.multi.iter().copied().chain(st.selected).filter(|i| p.node(*i).is_some()).collect::<BTreeSet<u64>>().into_iter().collect();
+    let picked: Vec<u64> = st.multi.iter().copied().chain(st.selected).filter(|i| p.node(*i).is_some() || p.group(*i).is_some()).collect::<BTreeSet<u64>>().into_iter().collect();
     let open_name = open.and_then(|g| p.group(g)).map(|g| (g.id, g.name.clone()));
     resp.context_menu(|ui| {
         ui.set_min_width(190.0);
@@ -681,9 +706,9 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
         }
         if let Some(g) = menu_node.and_then(|id| p.group(id)).cloned() {
             ui.label(egui::RichText::new(format!("▣ {}", g.name)).strong());
-            ui.label(egui::RichText::new(format!("{} boxes inside", g.members.len())).small().color(style::DIM));
+            ui.label(egui::RichText::new(format!("{} boxes inside", p.leaves(g.id).len())).small().color(style::DIM));
             ui.separator();
-            if ui.button("▣  Open it (double-click)").clicked() {
+            if ui.button("▣  Open it (double-click, Enter)").clicked() {
                 st.open = Some(g.id);
                 ui.close_menu();
             }
@@ -729,7 +754,7 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
         }
         if let Some((gid, name)) = &open_name {
             if ui.button(format!("▣  Close the group \"{name}\"   Esc")).clicked() {
-                st.open = None;
+                st.open = st.open.and_then(|o| p.group_of(o).map(|g| g.id));
                 let _ = gid;
                 ui.close_menu();
             }
@@ -827,8 +852,18 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
         if group && picked.len() >= 2 {
             acts.push(Act::Group(picked.clone()));
         }
+        // Enter opens the picked group (Esc closes it). Not Tab: egui
+        // moves the keyboard between fields with Tab.
+        if ui.input(|i| i.key_pressed(Key::Enter)) {
+            if let Some(g) = st.selected.filter(|g| p.group(*g).is_some() && !path.contains(g)) {
+                st.open = Some(g);
+                st.selected = None;
+                st.multi.clear();
+            }
+        }
         if esc && st.open.is_some() {
-            st.open = None;
+            // One level out: the group it is inside stays open.
+            st.open = st.open.and_then(|o| p.group_of(o).map(|g| g.id));
         }
         if space {
             if let Some(q) = ptr {
@@ -846,8 +881,8 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     for w in &p.wires {
         // A wire inside a closed group is not seen; one crossing its edge
         // ends on the group's port.
-        let (fa, fo) = shown(p, open, w.from, &w.output);
-        let (tb, ti) = shown(p, open, w.to, &w.input);
+        let (fa, fo) = shown(p, &path, w.from, &w.output);
+        let (tb, ti) = shown(p, &path, w.to, &w.input);
         if fa == tb && p.group(fa).is_some() {
             continue;
         }
@@ -871,7 +906,7 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
         }
     }
     if let (Some((node, port, from_out, ty)), Some(q)) = (&wire_in_hand, ptr) {
-        let (snode, sport) = shown(p, open, *node, port);
+        let (snode, sport) = shown(p, &path, *node, port);
         if let Some(g) = geo_of(snode) {
             let list = if *from_out { &g.outs } else { &g.ins };
             if let Some((c, _)) = list.iter().find(|(_, d)| d.id == sport) {
@@ -880,18 +915,21 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
             }
         }
     }
-    // The open group: a frame round its boxes, its name on top.
-    if let Some(g) = open.and_then(|g| p.group(g)) {
+    // The open groups: a frame round each one's boxes, its name on top
+    // (a group open inside another: frames inside frames).
+    for (depth, gid) in path.iter().enumerate() {
+        let Some(g) = p.group(*gid) else { continue };
         let mut bb = Rect::NOTHING;
-        for (_, id, gm) in &geos {
-            if g.members.contains(id) {
+        for (id, gm) in geos.iter().map(|(_, id, g)| (id, g)).chain(ggeos.iter().map(|(id, g)| (id, g))) {
+            if p.ancestors(*id).contains(gid) {
                 bb = bb.union(gm.rect);
             }
         }
         if bb.is_positive() {
-            let fr = bb.expand(18.0 * z);
-            painter.rect(fr, Rounding::same(12.0 * z), Color32::from_rgba_unmultiplied(120, 140, 200, 18), Stroke::new(1.5_f32, Color32::from_rgb(120, 140, 200)));
-            painter.text(fr.left_top() + vec2(10.0 * z, -4.0 * z), Align2::LEFT_BOTTOM, format!("▣ {}   (Esc closes it)", g.name), FontId::proportional(13.0 * z.clamp(0.8, 1.2)), Color32::from_rgb(160, 175, 225));
+            let fr = bb.expand((18.0 + 22.0 * depth as f32) * z);
+            painter.rect(fr, Rounding::same(12.0 * z), Color32::from_rgba_unmultiplied(120, 140, 200, 14), Stroke::new(1.5_f32, Color32::from_rgb(120, 140, 200)));
+            let name = if depth == 0 { format!("▣ {}   (Esc closes it)", g.name) } else { format!("▣ {}", g.name) };
+            painter.text(fr.left_top() + vec2(10.0 * z, -4.0 * z), Align2::LEFT_BOTTOM, name, FontId::proportional(13.0 * z.clamp(0.8, 1.2)), Color32::from_rgb(160, 175, 225));
         }
     }
     painter.extend(shapes);
@@ -909,7 +947,7 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
     }
     for (gid, g) in &ggeos {
         if let Some(grp) = p.group(*gid) {
-            draw_group(&painter, grp, g, z, st.selected == Some(*gid), hovered_node == Some(*gid), live, wire_in_hand.as_ref());
+            draw_group(&painter, grp, &p.leaves(*gid), g, z, st.selected == Some(*gid), hovered_node == Some(*gid), live, wire_in_hand.as_ref());
         }
     }
 
@@ -969,23 +1007,25 @@ pub fn canvas(ui: &mut Ui, st: &mut CanvasState, p: &mut Patch, lib: &Library, n
                     Err(e) => out.message = Some(e),
                 },
                 Act::TakeApart(g) => {
+                    let parent = p.group_of(g).map(|x| x.id);
                     if let Some(gr) = p.take_apart(g) {
                         st.multi = gr.members.into_iter().collect();
                         st.selected = st.multi.iter().next().copied();
                     }
-                    if st.open == Some(g) {
-                        st.open = None;
+                    if path.contains(&g) {
+                        st.open = parent;
                     }
                 }
                 Act::RemoveGroup(g) => {
-                    if let Some(gr) = p.take_apart(g) {
-                        for m in gr.members {
-                            p.remove(m);
-                        }
+                    let parent = p.group_of(g).map(|x| x.id);
+                    let boxes = p.leaves(g);
+                    p.take_apart(g);
+                    for m in boxes {
+                        p.remove(m);
                     }
                     st.selected = None;
-                    if st.open == Some(g) {
-                        st.open = None;
+                    if path.contains(&g) {
+                        st.open = parent.filter(|x| p.group(*x).is_some());
                     }
                 }
                 Act::FrameAround(ids) => {
@@ -1150,7 +1190,8 @@ fn draw_box(painter: &egui::Painter, n: &Node, d: &BoxDef, g: &Geo, z: f32, pick
 /// many boxes, its icon, and its edge ports; it glows while any of its
 /// boxes runs.
 #[allow(clippy::too_many_arguments)]
-fn draw_group(painter: &egui::Painter, grp: &Group, g: &Geo, z: f32, picked: bool, hovered: bool, live: &Live, wire: Option<&(u64, String, bool, Type)>) {
+#[allow(clippy::too_many_arguments)]
+fn draw_group(painter: &egui::Painter, grp: &Group, leaves: &[u64], g: &Geo, z: f32, picked: bool, hovered: bool, live: &Live, wire: Option<&(u64, String, bool, Type)>) {
     let r = g.rect;
     let col = Color32::from_rgb(120, 140, 200);
     let round = Rounding::same(style::ROUND * 1.3 * z);
@@ -1185,8 +1226,8 @@ fn draw_group(painter: &egui::Painter, grp: &Group, g: &Geo, z: f32, picked: boo
         painter.text(*c - vec2(10.0 * z, 0.0), Align2::RIGHT_CENTER, short(&port.label, if both(i) { 18 } else { 38 }), small_font.clone(), style::DIM);
     }
     painter.extend(shapes);
-    painter.text(pos2(r.center().x, r.max.y - 9.0 * z), Align2::CENTER_CENTER, format!("{} boxes · double-click to open", grp.members.len()), FontId::proportional(10.5 * z), style::DIM);
-    let since = grp.members.iter().filter_map(|m| live.ran.get(m)).map(|t| live.time - t).fold(9.0, f64::min);
+    painter.text(pos2(r.center().x, r.max.y - 9.0 * z), Align2::CENTER_CENTER, format!("{} boxes · double-click or Enter to open", leaves.len()), FontId::proportional(10.5 * z), style::DIM);
+    let since = leaves.iter().filter_map(|m| live.ran.get(m)).map(|t| live.time - t).fold(9.0, f64::min);
     let (w, c) = if picked {
         (2.2, style::ACCENT)
     } else if since < 0.35 {

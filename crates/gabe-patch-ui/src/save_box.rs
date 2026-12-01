@@ -42,9 +42,14 @@ pub fn save_box_ui(ui: &mut Ui, st: &mut SaveBox, p: &Patch, sel: u64, lib: &Lib
         Some(mut name) => {
             ui.label(RichText::new("Its name").small());
             let t = ui.add(egui::TextEdit::singleline(&mut name).id_salt(("save_box_name", sel)).hint_text("a name, like Go green").desired_width(f32::INFINITY));
+            // Ask for the keyboard until it is here (a click elsewhere a frame
+            // ago may still be settling).
             if !st.focused {
-                t.request_focus();
-                st.focused = true;
+                if t.has_focus() {
+                    st.focused = true;
+                } else {
+                    t.request_focus();
+                }
             }
             out.rect = Some(t.rect);
             ui.label(RichText::new("It goes under My boxes, saved as a .luau file you can edit.").small().color(style::DIM));
