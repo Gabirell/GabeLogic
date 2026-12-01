@@ -24,7 +24,8 @@ const HEAD: f32 = 30.0;
 const ROW: f32 = 22.0;
 const ICON: f32 = 46.0;
 const PAD: f32 = 8.0;
-const DOT: f32 = 5.0;
+// 3.5 (was 5.0; Gabriel, 2026-11-30: "a little smaller, more aesthetic"); the grab area is unchanged.
+const DOT: f32 = 3.5;
 const INSET: f32 = 9.0;
 /// How near the pointer must be to a dot to grab it.
 const GRAB: f32 = 13.0;

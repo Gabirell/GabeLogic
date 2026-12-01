@@ -15,12 +15,11 @@ Ideas are never deleted: answered ones keep their answer.
    box with the ports you publish; open it to edit inside; take it apart
    again. In Luau: a `local function`. The engine already has
    `make_box` / `take_apart` to learn from.
-2. **Plug into Gabe Engine** (decided 2026-11-30: GabeLogic crates inside
-   the engine, its canvas in the Logic tab). Steps: the engine switches to
-   Luau with the three measured fixes (probes/luau-compat), keeps Lua 5.4
-   behind a build switch, adds GabeLogic's prelude helpers (`smooth`,
-   `place`, `mix`), and hosts `gabe-patch-ui`. Needs Gabriel's go-ahead,
-   since that edits the engine repo.
+2. **Plug into Gabe Engine** — **built 2026-11-30** on the engine's branch
+   `luau-gabelogic` (see LOG.md): Luau by default, Lua 5.4 a build switch,
+   the prelude helpers, `gabe-patch-ui` in the Logic workspace's GabeLogic
+   tab, patches kept beside the boxes. Waiting for Gabriel to try it
+   before it is merged into the engine's main.
 3. **3D stage through the engine's MCP** (127.0.0.1:4747) for patches that
    need real physics and movements (hits, falls, ragdolls).
 4. **More boxes**: timers and sequences (A then wait then B as one box),

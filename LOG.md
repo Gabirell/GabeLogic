@@ -2,6 +2,35 @@
 
 Newest first. Each entry: what was done, what was measured, the commit.
 
+## 2026-11-30 (night): plugged into Gabe Engine
+
+Gabriel: "check GabeLogic and see if we can add it to the engine", then
+"yes, do it. Keep all functionality", then "GabeLogic must be updated if we
+change something fundamental in its own repo. The other way round too".
+
+In Gabe Engine (branch `luau-gabelogic`, not merged yet):
+- The engine runs on Luau by default; Lua 5.4 stays a build switch.
+- This repo's `crates/gabe-patch`, `crates/gabe-patch-ui`, `boxes/` and
+  `imports/` are copied into the engine's `gabelogic/` (both repos are
+  private, so a git dependency needs a login everywhere);
+  `tools/sync_gabelogic.sh` there brings a newer GabeLogic in.
+- The Logic workspace has a third tab, **✦ GabeLogic**: this canvas, the
+  inspector and the two-way code, on a thing's, the scene's or a layer's
+  Logic. A patch is kept beside the engine's boxes; *Run this patch in
+  Play* runs it instead of them. Live values on wires come from the
+  engine's own scripts (`gabe._w`, `take_wires`).
+- The engine's prelude got `gabe.smooth`, `gabe.place`, `gabe.mix`.
+- Measured there: engine 285 + 97 tests, these crates' 12, UI checks 90/90
+  (the Breathing lamp breathes on a real Sphere, values on its wires).
+
+Changed here too (the two kept in step):
+- **Sandbox:** Luau keeps `require` (reaches files), `loadstring`,
+  `getfenv`, `setfenv` as globals; the engine's sandbox test found it (the
+  Luau probe had not looked). The runner now switches them off; test
+  `patches_cannot_reach_files_or_load_code`.
+- Port circles a little smaller (`DOT` 5.0 → 3.5, Gabriel: "more
+  aesthetic"); the grab area is unchanged.
+
 ## 2026-11-30 (later): version 1.0
 
 Gabriel's answers: recommendations 1–4; everything in Lua/Luau except the

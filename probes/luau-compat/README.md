@@ -59,7 +59,12 @@ seeded with the wrong type), fixed before the run above.
 2. `scripting.rs:233` and `addons_lua.rs:46`: `lua.set_hook(HookTriggers…every_nth_instruction)` does not exist on Luau → `lua.set_interrupt(...)`. Same budget idea (this probe does it, `check/src/main.rs`).
 3. `logic.rs:307` (Turn to face): `math.atan(` → `math.atan2(`.
 4. To check when it is done: `addons_lua.rs:264` hands Lua integers to Rhai as `int`; on Luau every number arrives as a float, so an addon knob of kind `int` may arrive as `12.0`. Not measured yet.
-5. Nothing else found: no `goto`, `<const>`, `<close>`, `//`, bit operators or `math.type` in the engine's Lua, its addon (`addons/ring.lua`) or its example scenes.
+5. **Found later, in the engine (2026-11-30):** Luau keeps `require`
+   (it reaches files), `loadstring`, `getfenv` and `setfenv` as globals,
+   where Lua 5.4 without its package library has none. The engine's
+   sandbox test caught it; both the engine and `gabe-patch-run` now
+   switch them off. This probe did not look for it.
+6. Nothing else found: no `goto`, `<const>`, `<close>`, `//`, bit operators or `math.type` in the engine's Lua, its addon (`addons/ring.lua`) or its example scenes.
 
 Keep Lua 5.4 as a build switch (keep everything, VISION D32) until Luau has
 been measured in the real editor.

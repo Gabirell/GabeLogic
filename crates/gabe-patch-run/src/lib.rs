@@ -135,6 +135,12 @@ impl Runner {
                 }
             });
         }
+        // Luau keeps these global (Lua 5.4 without its package library has
+        // none): `require` reaches files. Patches get none of them, as in
+        // Gabe Engine (found by the engine's sandbox test, 2026-11-30).
+        for g in ["require", "loadstring", "getfenv", "setfenv"] {
+            lua.globals().set(g, Value::Nil).map_err(|e| e.to_string())?;
+        }
         let logs: Rc<RefCell<Vec<String>>> = Default::default();
         let r = Runner {
             lua,

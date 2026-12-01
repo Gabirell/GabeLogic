@@ -24,7 +24,11 @@ and will plug back into it.
 - **Tested**: `cargo test --workspace` (23 tests) and `gabelogic --check`.
   The engine's cards behave frame by frame the same here as with the
   engine's own Lua.
-- Not yet: sub-patches, joining Gabe Engine (see [ROADMAP.md](ROADMAP.md)).
+- **In Gabe Engine** (2026-11-30, engine branch `luau-gabelogic`): the
+  Logic workspace's ✦ GabeLogic tab, patches beside the engine's boxes.
+  The engine keeps a copy of `crates/gabe-patch`, `crates/gabe-patch-ui`,
+  `boxes/` and `imports/` in its `gabelogic/`; changes go both ways.
+- Not yet: sub-patches (see [ROADMAP.md](ROADMAP.md)).
 
 ```sh
 cargo run --release -p gabelogic

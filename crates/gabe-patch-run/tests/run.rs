@@ -225,3 +225,15 @@ fn every_box_compiles_runs_and_reads_back() {
     eprintln!("boxes checked: {}", lib.boxes.len());
     assert!(failures.is_empty(), "{} of {} boxes failed:\n{}", failures.len(), lib.boxes.len(), failures.join("\n"));
 }
+
+/// A patch reaches no files or code loaders: Luau's `require`, `loadstring`,
+/// `getfenv` and `setfenv` are switched off, as in Gabe Engine.
+#[test]
+fn patches_cannot_reach_files_or_load_code() {
+    let stage = Stage { name: "s".into(), things: vec![gabe_patch::Thing::new(1, "Probe", [0.0, 0.0, 0.0])] };
+    let mut r = Runner::new(stage).unwrap();
+    r.set_patch(1, "function update(self) gabe.log(tostring(require == nil and loadstring == nil and getfenv == nil and setfenv == nil and io == nil and os == nil)) end").unwrap();
+    r.step(1.0 / 60.0, &HashSet::new());
+    assert!(r.errors.is_empty(), "{:?}", r.errors);
+    assert!(r.console.iter().any(|l| l.contains("true")), "{:?}", r.console);
+}
