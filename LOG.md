@@ -1,5 +1,11 @@
 # Work log
 
+## 2026-12-02 (4) — Toggle on or off
+
+- Engine box *Toggle on or off* (`gabe.toggle_active`): switches a thing on
+  if it is off, off if it is on (Gabe Engine's flashlight on the Flashlight
+  action). The stage shows or hides the thing. Measured: `--check` 26/26.
+
 ## 2026-12-02 (3) — Player does, Action held
 
 - `tools/engine-export`: two boxes from Gabe Engine's Controls tab,

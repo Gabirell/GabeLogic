@@ -138,6 +138,7 @@ function gabe.move_by(name, x, y, z) cmd("move_by", name, x or 0, y or 0, z or 0
 function gabe.turn_by(name, deg) cmd("turn_by", name, deg or 0) end
 function gabe.set_visible(name, on) cmd("visible", name, on ~= false) end
 function gabe.set_active(name, on) cmd("active", name, on ~= false) end
+function gabe.toggle_active(name) cmd("toggle", name) end
 -- Logic boxes in play note when they run (the canvas lights them).
 function gabe._ran(me, box) table.insert(gabe._trace, { me and (me._key or me.id) or 0, box }) end
 function gabe.push(name, x, y, z) cmd("push", name, x or 0, y or 0, z or 0) end

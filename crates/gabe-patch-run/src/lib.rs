@@ -495,6 +495,12 @@ impl Runner {
                         t.visible = on;
                     }
                 }
+                // On if it was off, off if it was on (Toggle on or off).
+                "toggle" => {
+                    if let Some(t) = self.thing_mut(id) {
+                        t.visible = !t.visible;
+                    }
+                }
                 "set_prop" => {
                     let prop: String = c.get("prop").unwrap_or_default();
                     let v = [num("a"), num("b"), num("c")];
