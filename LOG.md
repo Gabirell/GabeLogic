@@ -1,5 +1,13 @@
 # Work log
 
+## 2026-12-02 (3) — Player does, Action held
+
+- `tools/engine-export`: two boxes from Gabe Engine's Controls tab,
+  *Player does* (the moment an action starts: Interact, Inspect,
+  Flashlight…) and *Action held*. They ask `gabe.key` for the action's
+  name; the engine holds that name while any of its keys or pad buttons is
+  down. Measured: `--check` 26/26, all tests pass.
+
 ## 2026-12-02 (2) — boxes from Gabe Engine: who plays, getting up
 
 - `tools/engine-export` again: *Play movement* and *Stop movement* have a
