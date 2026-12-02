@@ -79,7 +79,7 @@ function gabe.sees(me, name, range, angle)
     end
     return true
 end
-function gabe.play(me, name, loop) me._play = { name = name, loop = loop == true } end
+function gabe.play(me, name, loop, who) me._play = { name = name, loop = loop == true, who = who } end
 function gabe.stop_movement(me) me._play = false end
 function gabe.walk_to(me, name, speed)
     local e = gabe._entities[name]

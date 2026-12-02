@@ -11,7 +11,7 @@ function update(self, dt)
         -- Show text on screen [3]
         gabe.show_text("Hi!", 3, "bottom", self.id)
         -- Play movement [4]
-        gabe.play(self, "Wave", false)
+        gabe.play(self, "Wave", false, ("#" .. self.id))
     elseif self._n1 and not n1 then
     end
     self._n1 = n1

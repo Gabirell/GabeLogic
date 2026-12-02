@@ -1,5 +1,16 @@
 # Work log
 
+## 2026-12-02 (2) — boxes from Gabe Engine: who plays, getting up
+
+- `tools/engine-export` again: *Play movement* and *Stop movement* have a
+  **who** input (this thing / the character who met it / any thing),
+  *Fall down* has **gets up with**; the reaction menus have *started getting
+  up*. The value `met` (the character who met it) becomes
+  `(self.met_by or ("#" .. self.id))`, as in the engine.
+- Three engine-card examples written again (Says hi, Falls when hit, Greets
+  on a key). Measured: `--check` 26/26, all tests pass.
+
+
 Newest first. Each entry: what was done, what was measured, the commit.
 
 ## 2026-12-02: 1.9, menus instead of typed words; A character meets it

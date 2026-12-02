@@ -13,7 +13,7 @@ function update(self, dt)
             local t5 = gabe.find("#2" --[[Player]])
             if t5 then self.yaw = math.deg((math.atan2 or math.atan)(t5.x - self.x, t5.z - self.z)) end
             -- Play movement [6]
-            gabe.play(self, "Wave", false)
+            gabe.play(self, "Wave", false, ("#" .. self.id))
         else
         end
     end

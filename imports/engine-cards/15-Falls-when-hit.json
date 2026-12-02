@@ -30,6 +30,7 @@
           0.0
         ],
         "values": {
+          "get_up": "",
           "push": "40",
           "seconds": "2",
           "thing": "self"

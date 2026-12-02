@@ -99,7 +99,8 @@
         ],
         "values": {
           "loop": "false",
-          "movement": "Wave"
+          "movement": "Wave",
+          "who": "self"
         }
       }
     ]

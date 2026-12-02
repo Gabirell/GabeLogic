@@ -84,6 +84,11 @@ pub fn literal(ty: Type, text: &str, names: Names) -> Result<String, String> {
             if t == "self" || t == "this" {
                 return Ok("(\"#\" .. self.id)".into());
             }
+            // The character who met this thing (A character meets it), as
+            // in Gabe Engine.
+            if t == "met" {
+                return Ok("(self.met_by or (\"#\" .. self.id))".into());
+            }
             match t.strip_prefix('#').and_then(|n| n.parse::<u64>().ok()) {
                 Some(id) => {
                     let name = names(id).ok_or(format!("the thing #{id} is not on the stage"))?;

@@ -5,14 +5,15 @@ box = {
   name = "Stop movement",
   category = "Animation",
   role = "action",
-  help = "Back to walking about as usual.",
+  help = "Back to walking about as usual. Who: this thing, the character who met it, or any character.",
   inputs = {
     { id = "run", label = "", kind = "event", value = "" },
+    { id = "who", label = "who", kind = "thing", value = "self" },
   },
   outputs = {
     { id = "then", label = "then", kind = "event", value = "" },
   },
   code = [[
-gabe.stop_movement(self)
+gabe.stop_movement(self, {in:who})
 {out:then}]],
 }
