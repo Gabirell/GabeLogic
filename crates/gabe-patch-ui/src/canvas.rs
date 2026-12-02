@@ -275,7 +275,7 @@ fn group_geo(p: &Patch, g: &Group, lib: &Library, origin: Pos2, z: f32) -> Geo {
             Some(l) => format!("{} · {l}", short(&who, 12)),
             None => short(&who, 18),
         };
-        PortDef { id: e.key(), label, ty: port.map(|q| q.ty).unwrap_or(Type::Any), value: String::new() }
+        PortDef { id: e.key(), label, ty: port.map(|q| q.ty).unwrap_or(Type::Any), value: String::new(), choices: Vec::new() }
     };
     let ins: Vec<PortDef> = ins.iter().map(|e| def(e, false)).collect();
     let outs: Vec<PortDef> = outs.iter().map(|e| def(e, true)).collect();

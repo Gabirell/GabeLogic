@@ -39,6 +39,11 @@ pub struct PortDef {
     /// What an unwired input holds to begin with, as typed.
     #[serde(default)]
     pub value: String,
+    /// The words it can be, picked from a menu instead of typed: (word,
+    /// what the menu says). Empty: typed freely. In a box file:
+    /// `choices = { { "tripped", "tripped over it" }, ... }`.
+    #[serde(default)]
+    pub choices: Vec<(String, String)>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -84,10 +89,11 @@ impl BoxDef {
 
 /// The script functions events can live in, and their parameters (Gabe
 /// Engine's `FUNCTIONS`, in the order they are written out).
-pub const FUNCTIONS: [(&str, &str); 5] = [
+pub const FUNCTIONS: [(&str, &str); 6] = [
     ("start", "self"),
     ("update", "self, dt"),
     ("on_reaction", "self, what, started, info"),
+    ("on_reacted", "self, who, what, started"),
     ("on_hit", "self, other, speed, part"),
     ("on_snap", "self, other, pull"),
 ];
@@ -118,7 +124,24 @@ pub fn read_box(source: &str, file_name: &str) -> Result<BoxDef, String> {
                     Ok(mlua::Value::Boolean(b)) => b.to_string(),
                     _ => String::new(),
                 };
-                v.push(PortDef { id, label, ty, value });
+                let mut choices = Vec::new();
+                if let Ok(list) = p.get::<mlua::Table>("choices") {
+                    for c in list.sequence_values::<mlua::Value>() {
+                        match c.map_err(|e| e.to_string())? {
+                            mlua::Value::Table(pair) => {
+                                let word: String = pair.get(1).map_err(|_| format!("a choice of `{id}` has no word"))?;
+                                let says: String = pair.get::<Option<String>>(2).ok().flatten().unwrap_or_else(|| word.clone());
+                                choices.push((word, says));
+                            }
+                            mlua::Value::String(w) => {
+                                let w = w.to_str().map(|w| w.to_string()).unwrap_or_default();
+                                choices.push((w.clone(), w));
+                            }
+                            _ => return Err(format!("a choice of `{id}` is neither a word nor {{ word, what it says }}")),
+                        }
+                    }
+                }
+                v.push(PortDef { id, label, ty, value, choices });
             }
         }
         Ok(v)
@@ -131,10 +154,10 @@ pub fn read_box(source: &str, file_name: &str) -> Result<BoxDef, String> {
         _ => Role::Action,
     };
     if role == Role::Action && !inputs.iter().any(|p| p.ty == Type::Event) {
-        inputs.insert(0, PortDef { id: "run".into(), label: String::new(), ty: Type::Event, value: String::new() });
+        inputs.insert(0, PortDef { id: "run".into(), label: String::new(), ty: Type::Event, value: String::new(), choices: Vec::new() });
     }
     if role == Role::Value && outputs.is_empty() {
-        outputs.push(PortDef { id: "value".into(), label: name.to_lowercase(), ty: Type::Number, value: String::new() });
+        outputs.push(PortDef { id: "value".into(), label: name.to_lowercase(), ty: Type::Number, value: String::new(), choices: Vec::new() });
     }
     let code = text("code");
     if code.trim().is_empty() {
@@ -159,7 +182,14 @@ pub fn write_box(d: &BoxDef) -> String {
         }
         format!("[{eq}[\n{t}]{eq}]")
     };
-    let ports = |ps: &[PortDef]| ps.iter().map(|p| format!("    {{ id = {}, label = {}, kind = {}, value = {} }},\n", q(&p.id), q(&p.label), q(p.ty.word()), q(&p.value))).collect::<String>();
+    let ports = |ps: &[PortDef]| {
+        ps.iter()
+            .map(|p| {
+                let choices = if p.choices.is_empty() { String::new() } else { format!(", choices = {{ {} }}", p.choices.iter().map(|(w, s)| format!("{{ {}, {} }}", q(w), q(s))).collect::<Vec<_>>().join(", ")) };
+                format!("    {{ id = {}, label = {}, kind = {}, value = {}{choices} }},\n", q(&p.id), q(&p.label), q(p.ty.word()), q(&p.value))
+            })
+            .collect::<String>()
+    };
     let (role, func) = match &d.role {
         Role::Event { func } => ("event", format!("  func = {},\n", q(func))),
         Role::Action => ("action", String::new()),
@@ -270,7 +300,7 @@ pub fn make_own_group(lib: &Library, p: &crate::patch::Patch, group: u64, name: 
         }
     }
     t.next_id = BASE + 500;
-    let mut inputs = vec![PortDef { id: "run".into(), label: String::new(), ty: Type::Event, value: String::new() }];
+    let mut inputs = vec![PortDef { id: "run".into(), label: String::new(), ty: Type::Event, value: String::new(), choices: Vec::new() }];
     let mut k = 0;
     for e in ins.iter().filter(|e| ty_in(e.member, &e.port).is_some_and(|q| q.ty != Type::Event)) {
         k += 1;
@@ -280,7 +310,7 @@ pub fn make_own_group(lib: &Library, p: &crate::patch::Patch, group: u64, name: 
         t.node_mut(stand).unwrap().values.insert("code".into(), format!("{{in:{id}}}"));
         t.wires.push(Wire { from: stand, output: "value".into(), to: new(e.member).unwrap(), input: e.port.clone() });
         let who = p.node(e.member).and_then(|n| lib.get(&n.kind).map(|d| n.shown_name(&d.name).to_string())).unwrap_or_default();
-        inputs.push(PortDef { id, label: if q.label.is_empty() { who } else { q.label.clone() }, ty: q.ty, value: p.node(e.member).and_then(|n| n.values.get(&e.port).cloned()).unwrap_or(q.value.clone()) });
+        inputs.push(PortDef { id, label: if q.label.is_empty() { who } else { q.label.clone() }, ty: q.ty, value: p.node(e.member).and_then(|n| n.values.get(&e.port).cloned()).unwrap_or(q.value.clone()), choices: q.choices.clone() });
     }
     let mut outputs = Vec::new();
     for (k, e) in outs.iter().enumerate() {
@@ -289,7 +319,7 @@ pub fn make_own_group(lib: &Library, p: &crate::patch::Patch, group: u64, name: 
         t.node_mut(stand).unwrap().values.insert("code".into(), format!("{{out:{id}}}"));
         t.wires.push(Wire { from: new(e.member).unwrap(), output: e.port.clone(), to: stand, input: "run".into() });
         let q = ty_out(e.member, &e.port).unwrap();
-        outputs.push(PortDef { id, label: if q.label.is_empty() { format!("then {}", k + 1) } else { q.label.clone() }, ty: Type::Event, value: String::new() });
+        outputs.push(PortDef { id, label: if q.label.is_empty() { format!("then {}", k + 1) } else { q.label.clone() }, ty: Type::Event, value: String::new(), choices: Vec::new() });
     }
     let start = t.add(lib, "every_frame", [0.0, 0.0]);
     t.wires.push(Wire { from: start, output: "then".into(), to: new(starts[0].member).unwrap(), input: starts[0].port.clone() });
@@ -313,7 +343,7 @@ pub fn make_own_group(lib: &Library, p: &crate::patch::Patch, group: u64, name: 
         code = code.replace(&n.to_string(), &format!("{{id}}x{}", n - BASE));
     }
     if outputs.is_empty() {
-        outputs.push(PortDef { id: "then".into(), label: "then".into(), ty: Type::Event, value: String::new() });
+        outputs.push(PortDef { id: "then".into(), label: "then".into(), ty: Type::Event, value: String::new(), choices: Vec::new() });
         code.push_str("\n{out:then}");
     }
     // A far id left over would tie the copies together.

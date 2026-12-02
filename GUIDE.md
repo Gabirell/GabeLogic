@@ -160,6 +160,23 @@ box = {
 it; `{out:then}` (in actions and events) is where the next boxes go;
 `{id}` is the box's own number.
 
+**A menu instead of typing (1.9).** An input can list the words it may be;
+the inspector then shows a menu saying what each means, and nothing has to
+be typed or remembered:
+
+```lua
+inputs = { { id = "what", kind = "text", value = "tripped",
+             choices = { { "stepped_over", "stepped over it" }, { "tripped", "tripped over it" } } } },
+```
+
+A choice can also be a plain word (`choices = { "calm", "angry" }`).
+Gabe Engine's *Reaction* and *A character meets it* boxes use this for
+which reaction: a hand on a wall, stepped over / onto / tripped over
+something low, played its movement, jumped a gap, stopped at an edge, fell,
+got up. *A character meets it* lives on the thing met (the fallen trunk),
+in `function on_reacted(self, who, what, started)`: the trunk's own logic
+hears that it was tripped over.
+
 ## A group inside a group (1.6), copying groups (1.7)
 
 Groups can hold groups: pick a closed group and other boxes beside it

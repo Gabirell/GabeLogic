@@ -16,6 +16,7 @@ Ideas are never deleted: answered ones keep their answer.
 | **1.6** | **A group inside a group** (ROADMAP 1): groups hold groups, open a level at a time (double-click or Enter, Esc out), ports from any box inside; inspector fields with ids of their own | 2026-12-01 |
 | **1.7** | **Copy a group** (⌘D, menu): a new group with copies of everything inside and the wires between them; several picked boxes the same; Delete takes picked groups with their boxes | 2026-12-01 |
 | **1.8** | **Save this group as a box** (ROADMAP 1, the last part): a group that is an action chain becomes one box file (outside values → inputs, event wires out → outputs, each copy its own state); the same box in many places, one file to change | 2026-12-01 |
+| **1.9** | **Menus instead of typed words**: a box input can list its `choices` (word, what it says), shown as a menu in the inspector and kept when a box is saved or a group becomes a box; the engine's *Reaction* and new *A character meets it* boxes (`on_reacted`: the thing met hears it, e.g. the trunk tripped over) | 2026-12-02 |
 
 ## Next
 

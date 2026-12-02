@@ -38,7 +38,11 @@ fn box_file(d: &BoxDef) -> String {
     let q = |s: &str| format!("{s:?}");
     let ports = |ps: &[logic::Port]| {
         ps.iter()
-            .map(|p| format!("    {{ id = {}, label = {}, kind = {}, value = {} }},", q(&p.id), q(&p.label), q(kind_word(p.kind)), q(&p.value)))
+            .map(|p| {
+                // A word picked from a list (which reaction): the menu too.
+                let choices = logic::choices(&d.id, &p.id).map(|l| format!(", choices = {{ {} }}", l.iter().map(|(w, s)| format!("{{ {}, {} }}", q(w), q(s))).collect::<Vec<_>>().join(", "))).unwrap_or_default();
+                format!("    {{ id = {}, label = {}, kind = {}, value = {}{choices} }},", q(&p.id), q(&p.label), q(kind_word(p.kind)), q(&p.value))
+            })
             .collect::<Vec<_>>()
             .join("\n")
     };

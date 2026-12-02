@@ -2,6 +2,24 @@
 
 Newest first. Each entry: what was done, what was measured, the commit.
 
+## 2026-12-02: 1.9, menus instead of typed words; A character meets it
+
+From Gabe Engine's UX study (2026-12-02, direction C, "the thing knows"):
+the fallen trunk could not be followed into boxes, and the *Reaction* box
+needed `step_over` typed by hand.
+- `PortDef.choices: Vec<(word, says)>`, read from a box file's
+  `choices = { { "tripped", "tripped over it" }, "calm", ... }`, written
+  back by `write_box`, carried by a group saved as a box; the inspector
+  shows a menu for it.
+- `FUNCTIONS` gains `on_reacted(self, who, what, started)` (between
+  `on_reaction` and `on_hit`, as in the engine).
+- `tools/engine-export` writes the engine's `logic::choices` into the box
+  files: `boxes/engine/reaction.luau` has its menu, `reacted.luau` (*A
+  character meets it*) is new.
+- Measured: tests `the_reaction_boxes_offer_their_words_as_a_menu_and_keep_them_when_written`,
+  `a_character_meets_it_lives_in_on_reacted_and_reads_back`; all tests
+  pass; `--check` 26/26.
+
 ## 2026-12-01: 1.8, Save this group as a box
 
 ROADMAP 1, the last part (a group used in several places).

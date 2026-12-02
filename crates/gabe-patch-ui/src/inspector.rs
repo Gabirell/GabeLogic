@@ -86,6 +86,16 @@ pub fn inspector(ui: &mut Ui, p: &mut Patch, id: u64, lib: &Library, stage: &Sta
             let mut v = cur.clone();
             let code_port = d.code.contains(&format!("{{lua:{}}}", port.id));
             match port.ty {
+                // A word from a list (which reaction): a menu saying what
+                // each means.
+                _ if !port.choices.is_empty() => {
+                    let shown = port.choices.iter().find(|c| c.0 == v).map(|c| c.1.clone()).unwrap_or_else(|| v.clone());
+                    egui::ComboBox::from_id_salt(("choice", id, &port.id)).selected_text(shown).width(190.0).show_ui(ui, |ui| {
+                        for (word, says) in &port.choices {
+                            ui.selectable_value(&mut v, word.clone(), says).on_hover_text(word);
+                        }
+                    });
+                }
                 Type::Number => {
                     let mut x: f64 = v.trim().parse().unwrap_or(0.0);
                     let speed = (x.abs() * 0.01).max(0.01);
