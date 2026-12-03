@@ -153,6 +153,15 @@ function gabe.copy(me, what, at, part, life)
     if me then me.copy = name end
     return name
 end
+-- A prefab of the project brought into play at `at` (Bring in a prefab),
+-- known afterwards like a copy.
+function gabe.bring(me, prefab, at, life)
+    gabe._copies = gabe._copies + 1
+    local name = "copy:" .. gabe._copies
+    table.insert(gabe._cmds, { what = "bring", target = at or (me and ('#' .. me.id)) or '', prefab = tostring(prefab or ""), a = tonumber(life) or 0, name = name })
+    if me then me.copy = name end
+    return name
+end
 function gabe.limp(me, who, part, secs, push)
     table.insert(gabe._cmds, { what = "limp", target = who or (me and ('#' .. me.id)) or "", part = part or "", a = tonumber(secs) or 0.3, b = tonumber(push) or 20 })
 end
