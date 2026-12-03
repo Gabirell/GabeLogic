@@ -1,0 +1,41 @@
+{
+  "graph": {
+    "links": [
+      {
+        "from": 1,
+        "input": "run",
+        "output": "then",
+        "to": 2
+      }
+    ],
+    "next_id": 2,
+    "nodes": [
+      {
+        "id": 1,
+        "kind": "every_frame",
+        "pos": [
+          0.0,
+          0.0
+        ],
+        "values": {}
+      },
+      {
+        "id": 2,
+        "kind": "lua",
+        "pos": [
+          250.0,
+          0.0
+        ],
+        "values": {
+          "code": "-- Patrols: between where it starts and #3, waiting 2 s at each end.\nif self._home == nil then self._home = { x = self.x, y = self.y, z = self.z }; self._leg = 2; self._rest = 0 end\nif gabe.time() < self._rest then\n    self.move = nil\nelse\n    local t = self._home\n    if self._leg == 2 then\n        local e = gabe._entities[\"#3\"]\n        if e then t = { x = e.x, y = e.y, z = e.z } end\n    end\n    local dx, dz = t.x - self.x, t.z - self.z\n    local d = math.sqrt(dx * dx + dz * dz)\n    if d < 0.6 then\n        self._leg = 3 - self._leg\n        self._rest = gabe.time() + 2\n        self.move = nil\n    else\n        self.move = { x = dx / d * 1.2, z = dz / d * 1.2, gx = t.x, gy = t.y, gz = t.z }\n    end\nend"
+        }
+      }
+    ]
+  },
+  "group": "Characters",
+  "help": "Walks to a place and back, again and again, waiting a moment at each end, round whatever is in the way (choose the place).",
+  "owner": 1,
+  "target": 3,
+  "title": "Patrols",
+  "who": 2
+}

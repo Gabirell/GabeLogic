@@ -50,7 +50,7 @@ fn used_values(p: &Patch, lib: &Library) -> Patch {
 fn all_engine_cards_round_trip() {
     let lib = lib();
     let cs = cards();
-    assert_eq!(cs.len(), 19);
+    assert_eq!(cs.len(), 20);
     for (file, json) in cs {
         let (patch, stage, _) = engine::import_card(&json).unwrap();
         let names = |id: u64| stage.name_of(id);
