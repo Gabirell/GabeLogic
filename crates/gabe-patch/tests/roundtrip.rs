@@ -34,6 +34,13 @@ fn used_values(p: &Patch, lib: &Library) -> Patch {
         n.values.retain(|k, _| p.wire_into(id, k).is_none());
         if let Some(d) = lib.get(&n.kind) {
             n.values.retain(|k, _| d.input(k).is_some());
+            // An input added to a box after a card was saved reads back at
+            // its default (Play movement's *hold the last frame*).
+            for i in &d.inputs {
+                if i.ty != gabe_patch::types::Type::Event && p.wire_into(id, &i.id).is_none() {
+                    n.values.entry(i.id.clone()).or_insert_with(|| i.value.clone());
+                }
+            }
         }
     }
     q

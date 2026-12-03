@@ -5,7 +5,7 @@ box = {
   name = "Play movement",
   category = "Animation",
   role = "action",
-  help = "Play one of a character's movements over walking about (a kind works too: walk, idle, jump). Who: this thing, the character who met it (on a thing a character meets), or any character.",
+  help = "Play one of a character's movements over walking about (a kind works too: walk, idle, jump). Who: this thing, the character who met it (on a thing a character meets), or any character. Played once, it goes back to walking about at its end (Play movement and hold keeps it on its last frame).",
   inputs = {
     { id = "run", label = "", kind = "event", value = "" },
     { id = "movement", label = "movement", kind = "text", value = "Wave" },
