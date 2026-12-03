@@ -13,7 +13,7 @@ cargo run --release -p gabelogic                              # opens "Glows whe
 cargo run --release -p gabelogic -- --project examples/live/breathing-lamp
 ```
 
-(On this Mac, Rust lives on the external drive: `export RUSTUP_HOME=/Volumes/Gabriel/rust/.rustup CARGO_HOME=/Volumes/Gabriel/rust/.cargo`.)
+(Needs Rust, and on Linux a few window libraries: see [Build and run](README.md#build-and-run).)
 
 ## The window
 
