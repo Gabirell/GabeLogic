@@ -1144,7 +1144,9 @@ fn draw_box(painter: &egui::Painter, n: &Node, d: &BoxDef, g: &Geo, z: f32, pick
     let col = style::group_colour(&d.category);
     // Each role has its own outline: events a rounded hat, values a rounded
     // right side, actions plain.
-    let big = style::ROUND * 1.9 * z;
+    // At most half the header's height, so the header's fill and the
+    // outline round the same way (2026-12-03).
+    let big = (style::ROUND * 1.9).min(HEAD * 0.5) * z;
     let small = style::ROUND * z;
     let round = match d.role {
         Role::Event { .. } => Rounding { nw: big, ne: big, sw: small, se: small },
@@ -1185,7 +1187,18 @@ fn draw_box(painter: &egui::Painter, n: &Node, d: &BoxDef, g: &Geo, z: f32, pick
             let text = short(&value_text(port, &v, names), 13);
             let galley = painter.layout_no_wrap(text, FontId::monospace(11.0 * z), style::TEXT);
             let w = galley.size().x + 10.0 * z;
-            let chip = Rect::from_min_size(pos2(r.center().x - 4.0 * z, c.y - 8.0 * z), vec2(w.min(r.width() * 0.5 - 6.0 * z), 16.0 * z));
+            // After its name, lined up where there is room, and ending
+            // before an output's name on the same row (2026-12-03: a chip
+            // ran under "then").
+            let label_end = c.x + 10.0 * z + if port.label.is_empty() { 0.0 } else { painter.layout_no_wrap(short(&port.label, 14), small_font.clone(), style::DIM).size().x } + 6.0 * z;
+            let left = label_end.max(r.center().x - 30.0 * z);
+            let row = g.ins.iter().position(|(q, _)| q == c).unwrap_or(0);
+            let right = match g.outs.get(row) {
+                Some((oc, o)) if !o.label.is_empty() && (o.ty == Type::Event || g.outs.len() > 1) => oc.x - 10.0 * z - painter.layout_no_wrap(short(&o.label, 14), small_font.clone(), style::DIM).size().x - 6.0 * z,
+                Some((oc, _)) => oc.x - 8.0 * z,
+                None => r.right() - 8.0 * z,
+            };
+            let chip = Rect::from_min_size(pos2(left, c.y - 8.0 * z), vec2(w.min(right - left).max(14.0 * z), 16.0 * z));
             painter.rect(chip, Rounding::same(4.0 * z), Color32::from_rgb(28, 30, 36), Stroke::new(1.0_f32, style::type_colour(port.ty).gamma_multiply(0.45)));
             painter.with_clip_rect(chip).galley(chip.min + vec2(5.0 * z, (chip.height() - galley.size().y) / 2.0), galley, style::TEXT);
         }
