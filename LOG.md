@@ -1,5 +1,14 @@
 # Work log
 
+## 2026-12-03 (2) — Camera focuses on, Camera focus back
+
+- `tools/engine-export`: two boxes from Gabe Engine for dramatic focus,
+  *Camera focuses on* (a thing, with a focus pull in seconds) and *Camera
+  focus back* (`gabe.focus_on`; the prelude has a stand-in). With depth of
+  field on, the lens stays sharp on the thing (where the player should go)
+  and the player goes soft. 132 boxes (86 from the engine). Measured: all
+  tests pass, `--check` 26/26.
+
 ## 2026-12-02 (4) — Toggle on or off
 
 - Engine box *Toggle on or off* (`gabe.toggle_active`): switches a thing on

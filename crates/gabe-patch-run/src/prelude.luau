@@ -162,6 +162,9 @@ function gabe.bring(me, prefab, at, life)
     if me then me.copy = name end
     return name
 end
+function gabe.focus_on(name, secs)
+    table.insert(gabe._cmds, { what = "focus_on", target = name or "", a = tonumber(secs) or 0.6 })
+end
 function gabe.limp(me, who, part, secs, push)
     table.insert(gabe._cmds, { what = "limp", target = who or (me and ('#' .. me.id)) or "", part = part or "", a = tonumber(secs) or 0.3, b = tonumber(push) or 20 })
 end
