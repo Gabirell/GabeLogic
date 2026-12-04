@@ -53,9 +53,12 @@ fn main() {
     }
 
     let dir = arg(&args, "--project").map(PathBuf::from).unwrap_or_else(|| root.join(app::list_examples(&root).into_iter().find(|e| e.contains("glows")).unwrap_or_default()));
+    // A folder that is not a project yet (`--project my-lamp`): an empty
+    // project that saves there.
+    let named = arg(&args, "--project").is_some();
     let project = Project::load(&dir, &lib).unwrap_or_else(|e| {
         eprintln!("{e}: starting empty");
-        Project { dir: root.join("my-project"), ..Default::default() }
+        Project { dir: if named { dir.clone() } else { root.join("my-project") }, ..Default::default() }
     });
     let keys = arg(&args, "--keys")
         .map(|s| {

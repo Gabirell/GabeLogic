@@ -6,11 +6,28 @@ the boxes: change either one and the other follows.
 
 ![The editor](docs/shots/editor.png)
 
+**First time?** Follow [Getting started](docs/GETTING-STARTED.md) (10
+minutes, a lamp that pulses and breathes colours). This guide is the full
+reference:
+
+[Start it](#start-it) · [The window](#the-window) · [Boxes](#boxes) ·
+[Doing things on the canvas](#doing-things-on-the-canvas) · [The code](#the-code) ·
+[Examples](#examples--in-the-top-bar) · [Your own boxes](#your-own-boxes) ·
+[Groups](#a-group-inside-a-group-16-copying-groups-17) ·
+[Save this box as…](#boxes-of-your-own-save-this-box-as-15) ·
+[Search in the code](#finding-things-in-the-code-14) ·
+[Comment frames](#comment-frames-13) ·
+[Time, memory, lists, mouse, gamepad](#time-memory-lists-mouse-and-gamepad-12) ·
+[Sub-patches](#sub-patches-several-boxes-as-one-11) ·
+[Saving and importing](#saving-and-importing) · [Command line](#command-line) ·
+[Not yet](#what-this-version-does-not-do-yet-plain)
+
 ## Start it
 
 ```sh
 cargo run --release -p gabelogic                              # opens "Glows when near"
 cargo run --release -p gabelogic -- --project examples/live/breathing-lamp
+cargo run --release -p gabelogic -- --project my-game          # a new, empty project in my-game/
 ```
 
 (Needs Rust, and on Linux a few window libraries: see [Build and run](README.md#build-and-run).)
@@ -354,8 +371,7 @@ gabelogic --project DIR --frames 100 --keys D:0-80 --select 3 \
 - The gamepad was not tried with a real pad while 1.2 was made: the logic
   side is tested, the reading is gilrs's.
 - In Gabe Engine, GabeLogic is the Logic workspace's **✨ GabeLogic** tab
-  (engine branch `luau-gabelogic`, waiting to be tried before it goes into
-  the engine's main).
+  (in the engine's main since 2026-12-03; the engine is not public yet).
 - Code typed **in the middle of a box's own lines** (not between boxes)
   turns that whole box into a Lua code box. It still runs the same; it is
   just no longer separate boxes.

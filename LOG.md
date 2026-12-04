@@ -1,5 +1,20 @@
 # Work log
 
+## 2026-12-03 (3) — guides for everyone on GitHub
+
+- **docs/GETTING-STARTED.md**: a first patch in 10 minutes (a lamp that
+  pulses, then breathes colours, then the code edited), each step a project
+  in `docs/tutorial/` to open and compare, screenshots made from them, and
+  a table of what to do when something goes wrong.
+- **CONTRIBUTING.md**, issue forms (*Something does not work*, *An idea*),
+  and **CI** (`.github/workflows/ci.yml`): every push built on macOS and
+  Linux, all tests, `--check`. README: CI badge and the links; GUIDE: a
+  contents line, and the engine note brought up to date.
+- `--project my-game` on a folder that is not a project yet now saves
+  there (it used to save into `my-project/`).
+- Checked as a newcomer would: a fresh clone from GitHub, built by the
+  README's steps: all tests pass, `--check` 26/26.
+
 ## 2026-12-03 (2) — Camera focuses on, Camera focus back
 
 - `tools/engine-export`: two boxes from Gabe Engine for dramatic focus,

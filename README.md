@@ -1,5 +1,7 @@
 # GabeLogic
 
+[![CI](https://github.com/Gabirell/GabeLogic/actions/workflows/ci.yml/badge.svg)](https://github.com/Gabirell/GabeLogic/actions/workflows/ci.yml)
+
 **A live visual programming tool for games.** Wire boxes together, watch the values flow through the wires as
 it runs, and get readable **Luau** code out of it. Edit the code and the boxes follow.
 
@@ -21,7 +23,7 @@ In the spirit of Quartz Composer: typed ports, values flowing every frame, and b
 | ![Comment frames on the Breathing lamp](docs/shots/frames.png) | ![Search in the code picks the box on the canvas](docs/shots/code-search.png) |
 | **Comment frames** to keep big patches readable | **Search in the code**: the found line picks its box |
 
-More in the [guide](GUIDE.md).
+**New here? [Getting started: your first patch in 10 minutes](docs/GETTING-STARTED.md).** Everything else is in the [guide](GUIDE.md).
 
 ## What it does
 
@@ -63,6 +65,7 @@ into it. The engine's boxes and example cards are included here as files, so Gab
 
 | Where | What |
 |---|---|
+| [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | Your first patch, step by step (the steps are in `docs/tutorial/`) |
 | [GUIDE.md](GUIDE.md) | How to use it, with screenshots |
 | [ROADMAP.md](ROADMAP.md) | What is next, and the ideas inbox |
 | [PLAN.md](PLAN.md) · [LOG.md](LOG.md) | The plan, and what was done each session |
@@ -73,7 +76,7 @@ into it. The engine's boxes and example cards are included here as files, so Gab
 
 ## Contributing
 
-Ideas, bug reports and pull requests are welcome. Open an issue and describe what you saw and what you expected.
+Ideas, bug reports and pull requests are welcome: [open an issue](https://github.com/Gabirell/GabeLogic/issues/new/choose), or see [CONTRIBUTING.md](CONTRIBUTING.md). Every push is built and tested on macOS and Linux (the CI badge above).
 
 ## License
 
