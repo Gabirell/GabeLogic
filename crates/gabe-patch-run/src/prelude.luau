@@ -92,7 +92,8 @@ function gabe.stop_movement(me) me._play = false end
 function gabe.walk_to(me, name, speed)
     local e = gabe._entities[name]
     if e == nil then me.move = nil return false end
-    local dx, dz = e.x - me.x, e.z - me.z
+    local mx, _, mz = wpos(me)
+    local dx, dz = e.x - mx, e.z - mz
     local d = math.sqrt(dx * dx + dz * dz)
     if gabe.distance(me, name) < 0.35 or d < 0.35 then me.move = nil return true end
     local s = speed or 1.4
