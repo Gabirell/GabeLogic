@@ -162,6 +162,24 @@ function gabe.bring(me, prefab, at, life)
     if me then me.copy = name end
     return name
 end
+-- Expect (Gabe Engine's box): a check on the rules. Logged when its
+-- answer changes; a "by the end" check is not reported failing on the way.
+gabe._expects = gabe._expects or {}
+function gabe.expect(ok, what, when)
+    what = tostring(what or "a check")
+    local e = gabe._expects[what]
+    if e == nil then
+        e = { passed = 0, failed = 0, by_end = (when == "end") }
+        gabe._expects[what] = e
+    end
+    local good = (ok and true) or false
+    if good then e.passed = e.passed + 1 else e.failed = e.failed + 1 end
+    if e.last ~= good and not (e.by_end and not good) then
+        if good then gabe.log("✓ " .. what) else gabe.log("✗ expected: " .. what) end
+    end
+    e.last = good
+    return good
+end
 function gabe.focus_on(name, secs)
     table.insert(gabe._cmds, { what = "focus_on", target = name or "", a = tonumber(secs) or 0.6 })
 end

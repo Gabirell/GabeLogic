@@ -1,5 +1,15 @@
 # Work log
 
+## 2026-12-09 — Expect
+
+- `tools/engine-export`: Gabe Engine's new box *Expect* (`gabe.expect`): a
+  check on the game's rules, with a yes/no wired into *that*, a name
+  (*what*), and *holds*: every time (a rule) or by the end (something that
+  has to happen). The Console says ✓ or ✗ when the answer changes; in the
+  engine, Gabe Player's runs without a window list every check and end
+  with an error when one failed. The prelude has a stand-in that logs the
+  same lines. 133 boxes (87 from the engine).
+
 ## 2026-12-03 (3) — guides for everyone on GitHub
 
 - **docs/GETTING-STARTED.md**: a first patch in 10 minutes (a lamp that

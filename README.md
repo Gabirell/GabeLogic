@@ -31,7 +31,7 @@ In the spirit of Quartz Composer: typed ports, values flowing every frame, and b
   notes, box finder, inspector, undo, a stage seen from above, and a console. See [GUIDE.md](GUIDE.md).
 - **Luau both ways**: every patch is readable Luau. Edit the code and the boxes follow. Hand-written code is kept
   as Luau code boxes and never lost.
-- **132 boxes**: 86 from Gabe Engine (events, values, movement, scene, mouse and gamepad) and 46 of GabeLogic's
+- **133 boxes**: 87 from Gabe Engine (events, values, movement, scene, mouse and gamepad) and 46 of GabeLogic's
   own (waves, smoothing, maths, vectors, colours, time, memory, lists, weighted random picks). Each box is an
   editable `.luau` file in `boxes/`.
 - **Groups**: several boxes become one (⌘G), groups inside groups, copy a group (⌘D), and
