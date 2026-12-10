@@ -1,5 +1,13 @@
 # Work log
 
+## 2026-12-10 (5) — Measuring in the world (from the engine)
+
+- The engine found that Logic measured a thing inside a folder from its
+  position in the folder. Its host now gives each such thing `_ox/_oy/_oz`
+  (where the folder puts it), and `gabe.distance`, `gabe.inside` and
+  `gabe.sees` measure from `self.x + _ox` etc. The same change here; a
+  host that gives no offsets behaves as before.
+
 ## 2026-12-10 (4) — A thing's own sound
 
 - `tools/engine-export`: the engine's boxes *Start its sound*, *Stop its

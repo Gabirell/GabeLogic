@@ -21,17 +21,24 @@ function gabe.find(name)
 end
 -- The nearest point of a thing's box to `me` (its middle when
 -- it has no box), and the distance to it.
+-- Where `me` is in the world: its own position plus where its folder or
+-- holder puts it (`_ox/_oy/_oz`, given by the host; 0 at the top).
+local function wpos(me)
+    return me.x + (me._ox or 0), me.y + (me._oy or 0), me.z + (me._oz or 0)
+end
 local function nearest(me, name)
     local e = gabe._entities[name]
     if e == nil then return nil end
     if e.minx == nil then return e.x, e.y, e.z end
     local function c(v, a, b) if v < a then return a elseif v > b then return b else return v end end
-    return c(me.x, e.minx, e.maxx), c(me.y, e.miny, e.maxy), c(me.z, e.minz, e.maxz)
+    local mx, my, mz = wpos(me)
+    return c(mx, e.minx, e.maxx), c(my, e.miny, e.maxy), c(mz, e.minz, e.maxz)
 end
 function gabe.distance(me, name)
     local x, y, z = nearest(me, name)
     if x == nil then return math.huge end
-    return math.sqrt((x - me.x) ^ 2 + (y - me.y) ^ 2 + (z - me.z) ^ 2)
+    local mx, my, mz = wpos(me)
+    return math.sqrt((x - mx) ^ 2 + (y - my) ^ 2 + (z - mz) ^ 2)
 end
 function gabe.inside(me, name) return gabe.distance(me, name) < 1e-4 end
 -- Line of sight over the boxes of solid things (walls, crates):
@@ -59,9 +66,10 @@ function gabe.sees(me, name, range, angle)
     local t = gabe._entities[name]
     if t == nil then return false end
     local mine = gabe._entities['#' .. tostring(me.id)]
-    local ey = (mine and mine.maxy) and (mine.miny + (mine.maxy - mine.miny) * 0.9) or me.y
+    local mx, my, mz = wpos(me)
+    local ey = (mine and mine.maxy) and (mine.miny + (mine.maxy - mine.miny) * 0.9) or my
     local ty = t.miny and (t.miny + t.maxy) / 2 or t.y
-    local dx, dy, dz = t.x - me.x, ty - ey, t.z - me.z
+    local dx, dy, dz = t.x - mx, ty - ey, t.z - mz
     if math.sqrt(dx * dx + dy * dy + dz * dz) > (range or 10) then return false end
     local flat = math.sqrt(dx * dx + dz * dz)
     local half = (angle or 120) / 2
@@ -72,8 +80,8 @@ function gabe.sees(me, name, range, angle)
     for k in pairs(gabe._solid) do
         local e = gabe._entities[k]
         -- Not what one stands in or on (the stairs under them).
-        if e and e ~= t and e ~= mine and e.minx and not inbox(e, t.x, ty, t.z) and not inbox(e, me.x, ey, me.z)
-            and crosses(e, me.x, ey, me.z, dx, dy, dz) then
+        if e and e ~= t and e ~= mine and e.minx and not inbox(e, t.x, ty, t.z) and not inbox(e, mx, ey, mz)
+            and crosses(e, mx, ey, mz, dx, dy, dz) then
             return false
         end
     end
