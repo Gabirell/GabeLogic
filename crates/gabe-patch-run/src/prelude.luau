@@ -103,7 +103,7 @@ function gabe.run_timers(me)
     if list ~= nil then
         me._timers = {}
         for _, t in ipairs(list) do
-            if gabe._time >= t.at then t.fn() else table.insert(me._timers, t) end
+            if gabe._time >= t.at and not (t.after_examine and gabe._examining) then t.fn() else table.insert(me._timers, t) end
         end
     end
     -- Moves and turns spread over time: this frame's share.
@@ -261,6 +261,14 @@ function gabe.put_at(name, place)
     cmd("move_by", name, p.x - e.x, p.y - e.y, p.z - e.z)
 end
 function gabe.restart() gabe._restart = true end
+-- Examine up close (engine 2026-12-10): the engine holds the thing up until
+-- it is put down; `fn` (the rest of the chain) runs after that. Here
+-- nothing holds it up: it is put down at once.
+function gabe.examine(me, thing, words, fn)
+    gabe._examine = { thing = tostring(thing or ""), words = tostring(words or "") }
+    gabe.log("examine " .. tostring(thing) .. (words and words ~= "" and (": " .. tostring(words)) or ""))
+    if fn ~= nil then fn() end
+end
 -- Go to scene, saved games (engine 2026-12-10): asks the engine takes after
 -- the frame.
 function gabe.go_to(scene) gabe._goto = tostring(scene or "") end
