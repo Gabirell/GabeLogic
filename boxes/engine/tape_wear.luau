@@ -5,7 +5,7 @@ box = {
   name = "Tape wear",
   category = "Sound",
   role = "action",
-  help = "How worn the tape is that the thing's own sound plays through: 0 clean .. 1 a worn cassette (hiss, wobble, dropouts). From its next start.",
+  help = "How worn the tape is that the thing's own sound plays through: 0 clean .. 1 a worn cassette (hiss, wobble, dropouts). Eased in over half a second, even while it plays.",
   inputs = {
     { id = "run", label = "", kind = "event", value = "" },
     { id = "thing", label = "thing", kind = "thing", value = "self" },
