@@ -1,5 +1,11 @@
 # Work log
 
+## 2026-12-10 (3) — Read a document
+
+- `tools/engine-export`: the engine's box *Read a document* (`gabe.read`):
+  a letter or page shown while the world waits, the chain going on once it
+  is put down. The prelude's stand-in logs the text and goes on at once.
+
 ## 2026-12-10 (2) — Examine up close
 
 - `tools/engine-export`: the engine's box *Examine up close*

@@ -264,6 +264,13 @@ function gabe.restart() gabe._restart = true end
 -- Examine up close (engine 2026-12-10): the engine holds the thing up until
 -- it is put down; `fn` (the rest of the chain) runs after that. Here
 -- nothing holds it up: it is put down at once.
+-- Read a document (engine 2026-12-10): a page on the screen until it is
+-- put down; here it is logged and the chain goes on at once.
+function gabe.read(me, text, fn)
+    gabe._read = tostring(text or "")
+    gabe.log("read: " .. tostring(text or ""))
+    if fn ~= nil then fn() end
+end
 function gabe.examine(me, thing, words, fn)
     gabe._examine = { thing = tostring(thing or ""), words = tostring(words or "") }
     gabe.log("examine " .. tostring(thing) .. (words and words ~= "" and (": " .. tostring(words)) or ""))
