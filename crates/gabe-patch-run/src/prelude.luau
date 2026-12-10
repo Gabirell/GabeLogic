@@ -271,6 +271,14 @@ function gabe.read(me, text, fn)
     gabe.log("read: " .. tostring(text or ""))
     if fn ~= nil then fn() end
 end
+-- A thing's own sound (engine 2026-12-10): started, stopped, its tape
+-- wear set. Here they are logged.
+function gabe.sound_on(thing, on)
+    gabe.log((on ~= false and "sound on: " or "sound off: ") .. tostring(thing))
+end
+function gabe.tape(thing, amount)
+    gabe.log("tape " .. tostring(thing) .. ": " .. tostring(amount))
+end
 function gabe.examine(me, thing, words, fn)
     gabe._examine = { thing = tostring(thing or ""), words = tostring(words or "") }
     gabe.log("examine " .. tostring(thing) .. (words and words ~= "" and (": " .. tostring(words)) or ""))

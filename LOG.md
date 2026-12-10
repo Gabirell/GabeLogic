@@ -1,5 +1,11 @@
 # Work log
 
+## 2026-12-10 (4) — A thing's own sound
+
+- `tools/engine-export`: the engine's boxes *Start its sound*, *Stop its
+  sound* and *Tape wear* (`gabe.sound_on`, `gabe.tape`). The prelude's
+  stand-ins log them.
+
 ## 2026-12-10 (3) — Read a document
 
 - `tools/engine-export`: the engine's box *Read a document* (`gabe.read`):
