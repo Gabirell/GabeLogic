@@ -1,5 +1,18 @@
 # Work log
 
+## 2026-12-10 — scenes, saved games, subtitles, carrying
+
+- `tools/engine-export`: Gabe Engine's nine new boxes: *Go to scene*
+  (`gabe.go_to`), *Save the game* / *Load the game* / *Has a saved game*
+  (`gabe.save_game`, `load_game`, `has_save`), *Subtitles*
+  (`gabe.subtitles`; a sound's `sounds/<name>.srt` shows line by line at the
+  bottom while it plays), *Pick up* / *Is carried* / *Drop* / *Show what is
+  carried* (`gabe.pick_up`, `carrying`, `drop`, `carried`, `show_carried`:
+  carried things are shared numbers named `carrying: <name>`).
+- The prelude has the same functions as the engine's; patches here keep the
+  asks (`_goto`, `_save`, `_load`), and on-screen texts wait for their
+  `from` time (a subtitle's later line). 142 boxes (96 from the engine).
+
 ## 2026-12-09 — Expect
 
 - `tools/engine-export`: Gabe Engine's new box *Expect* (`gabe.expect`): a

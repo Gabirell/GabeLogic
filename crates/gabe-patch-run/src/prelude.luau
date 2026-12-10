@@ -261,6 +261,65 @@ function gabe.put_at(name, place)
     cmd("move_by", name, p.x - e.x, p.y - e.y, p.z - e.z)
 end
 function gabe.restart() gabe._restart = true end
+-- Go to scene, saved games (engine 2026-12-10): asks the engine takes after
+-- the frame.
+function gabe.go_to(scene) gabe._goto = tostring(scene or "") end
+function gabe.save_game(slot)
+    slot = tostring(slot or "1")
+    if slot == "" then slot = "1" end
+    gabe._save = slot
+    gabe._saves[slot] = true
+    -- The numbers as they are now (a later change this frame is not saved).
+    local now = {}
+    for k, v in pairs(gabe._vars) do now[k] = v end
+    gabe._save_vars = now
+end
+function gabe.load_game(slot)
+    slot = tostring(slot or "1")
+    if slot == "" then slot = "1" end
+    gabe._load = slot
+end
+function gabe.has_save(slot)
+    slot = tostring(slot or "1")
+    if slot == "" then slot = "1" end
+    return gabe._saves[slot] == true
+end
+-- What the player carries (engine 2026-12-10): shared numbers named
+-- "carrying: <name>", so they go with Go to scene and into saved games.
+local function carried_name(t)
+    local e = gabe._entities[t]
+    if type(e) == "table" and e.name then return e.name end
+    return tostring(t)
+end
+function gabe.pick_up(thing)
+    gabe.set_visible(thing, false)
+    gabe._vars["carrying: " .. carried_name(thing)] = 1
+end
+function gabe.carrying(thing)
+    return (tonumber(gabe._vars["carrying: " .. carried_name(thing)]) or 0) > 0
+end
+function gabe.drop(thing, put_back)
+    gabe._vars["carrying: " .. carried_name(thing)] = nil
+    if put_back then gabe.set_visible(thing, true) end
+end
+function gabe.carried()
+    local out = {}
+    for k, v in pairs(gabe._vars) do
+        local name = string.match(k, "^carrying: (.+)$")
+        if name and (tonumber(v) or 0) > 0 then out[#out + 1] = name end
+    end
+    table.sort(out)
+    return out
+end
+function gabe._hide_carried()
+    for _, name in ipairs(gabe.carried()) do gabe.set_visible(name, false) end
+end
+function gabe.show_carried(secs)
+    local list = gabe.carried()
+    local text = #list == 0 and "You carry nothing." or ("You carry: " .. table.concat(list, ", ") .. ".")
+    gabe.hide_text("carried")
+    gabe.show_text(text, secs or 4, "middle", "carried")
+end
 -- A thing running a state machine of its own (`me`, the
 -- script's self) is spoken to and asked about; anything else
 -- talks to the player's.
@@ -288,7 +347,18 @@ function gabe.mark(name, me)
     end
     return false
 end
-function gabe.sound(name, volume) table.insert(gabe._sounds, { tostring(name), tonumber(volume) or 1 }) end
+function gabe.sound(name, volume)
+    table.insert(gabe._sounds, { tostring(name), tonumber(volume) or 1 })
+    -- Its subtitles (sounds/<name>.srt or .txt; engine 2026-12-10), each
+    -- line at its time, at the bottom.
+    local cues = gabe._captions[tostring(name)]
+    if cues and gabe._subtitles then
+        for i, c in ipairs(cues) do
+            gabe._shown["bottom\0" .. tostring(name) .. "|" .. i] = { text = c.text, where = "bottom", from = gabe._time + c.start, till = gabe._time + c["end"], at = gabe._time + c.start }
+        end
+    end
+end
+function gabe.subtitles(on) gabe._subtitles = on ~= false end
 function gabe.entities()
     local names = {}
     for name in pairs(gabe._entities) do

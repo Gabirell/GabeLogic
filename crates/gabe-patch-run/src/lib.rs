@@ -205,11 +205,15 @@ impl Runner {
     fn install(&self) -> mlua::Result<()> {
         let lua = &self.lua;
         let gabe = lua.create_table()?;
-        for k in ["_keys", "_entities", "_cmds", "_trace", "_vars", "_mine", "_shown", "_starts", "_sounds", "_solid", "_signals", "_marks", "_own", "_wires", "_mouse", "_pad"] {
+        for k in ["_keys", "_entities", "_cmds", "_trace", "_vars", "_mine", "_shown", "_starts", "_sounds", "_solid", "_signals", "_marks", "_own", "_wires", "_mouse", "_pad", "_saves", "_captions", "_save_vars"] {
             gabe.set(k, lua.create_table()?)?;
         }
         gabe.set("_time", 0.0)?;
         gabe.set("_restart", false)?;
+        gabe.set("_goto", "")?;
+        gabe.set("_save", "")?;
+        gabe.set("_load", "")?;
+        gabe.set("_subtitles", true)?;
         gabe.set("_state", "")?;
         let logs = self.logs.clone();
         gabe.set(
@@ -591,6 +595,10 @@ impl Runner {
             let till = t.get::<Option<f64>>("till").ok().flatten();
             if till.is_some_and(|till| self.time > till) {
                 gone.push(k);
+                continue;
+            }
+            // Not yet (a subtitle's later line).
+            if t.get::<Option<f64>>("from").ok().flatten().is_some_and(|from| self.time < from) {
                 continue;
             }
             texts.push(Shown { text: t.get("text").unwrap_or_default(), place: t.get("where").unwrap_or_else(|_| "middle".into()) });
