@@ -2,8 +2,8 @@
 
 ## 2026-12-10 (2) — Examine up close
 
-- \`tools/engine-export\`: the engine's box *Examine up close*
-  (\`gabe.examine\`): the thing held up in front of the camera to turn over,
+- `tools/engine-export`: the engine's box *Examine up close*
+  (`gabe.examine`): the thing held up in front of the camera to turn over,
   the world waiting, the chain going on once it is put down. The prelude's
   stand-in logs it and goes on at once (nothing to hold here); timers wait
   for an examine as the engine's do.
