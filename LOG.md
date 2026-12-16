@@ -1,5 +1,19 @@
 # Work log
 
+## 2026-12-15 — The engine's new boxes (sync)
+
+- 19 box files the engine added from 2026-12-11 to 12-15 come over as they
+  are: Stepped on, Cut to camera, Camera moves, Burst of particles, Crack,
+  Vertigo, Fade the screen, Show/Hide a bar, Show/Hide a picture,
+  Show/Hide a menu, Menu choice, The choice, Quit the game, Change the
+  language, Unlock / Has achievement.
+- `prelude.luau` takes the engine's `gabe.*` again as it is
+  (crates/gabe-core/src/scripting.rs), so they run here the same; GabeLogic's
+  own additions after it are unchanged.
+- The runner makes the same inner tables the engine does (`_got`, `_bars`,
+  `_pics`, `_placed`, `_expects`, `_examining`, `_read`, `_expect_n`).
+- Every box test passes (166 boxes).
+
 ## 2026-12-10 (5) — Measuring in the world (from the engine)
 
 - The engine found that Logic measured a thing inside a folder from its

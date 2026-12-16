@@ -205,7 +205,7 @@ impl Runner {
     fn install(&self) -> mlua::Result<()> {
         let lua = &self.lua;
         let gabe = lua.create_table()?;
-        for k in ["_keys", "_entities", "_cmds", "_trace", "_vars", "_mine", "_shown", "_starts", "_sounds", "_solid", "_signals", "_marks", "_own", "_wires", "_mouse", "_pad", "_saves", "_captions", "_save_vars"] {
+        for k in ["_keys", "_entities", "_cmds", "_trace", "_vars", "_mine", "_shown", "_starts", "_sounds", "_solid", "_signals", "_marks", "_own", "_wires", "_mouse", "_pad", "_saves", "_captions", "_save_vars", "_got", "_bars", "_pics", "_placed", "_expects"] {
             gabe.set(k, lua.create_table()?)?;
         }
         gabe.set("_time", 0.0)?;
@@ -215,6 +215,9 @@ impl Runner {
         gabe.set("_load", "")?;
         gabe.set("_subtitles", true)?;
         gabe.set("_state", "")?;
+        gabe.set("_examining", false)?;
+        gabe.set("_read", "")?;
+        gabe.set("_expect_n", 0)?;
         let logs = self.logs.clone();
         gabe.set(
             "log",
