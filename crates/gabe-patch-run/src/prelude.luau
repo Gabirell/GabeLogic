@@ -1,7 +1,6 @@
 -- Gabe Engine's gabe.* API (crates/gabe-core/src/scripting.rs, the prelude it loads),
 -- copied as it is so patches run the same here and in the engine. GabeLogic's own
 -- additions are at the end.
-
 function gabe.key(name) return gabe._keys[name] == true end
 -- Expect (a check written in Logic): counts passes and failures
 -- per check, and tells the Console when a check's answer changes
@@ -146,6 +145,16 @@ end
 function gabe.stop_movement(me, who)
     local o = other(me, who)
     if o then table.insert(gabe._cmds, { what = "stop_movement", target = o }) else me._play = false end
+end
+-- A movement on the arms only, over what the body does.
+function gabe.play_arms(me, name, loop, who)
+    local o = other(me, who) or (me and ('#' .. tostring(me.id))) or ""
+    table.insert(gabe._cmds, { what = "play_arms", target = o, name = tostring(name or ""), a = loop == true })
+end
+-- A hand on a thing or on a part of the body, for a while.
+function gabe.hand_to(me, hand, thing, part, secs, ease, who)
+    local o = other(me, who) or (me and ('#' .. tostring(me.id))) or ""
+    table.insert(gabe._cmds, { what = "hand_to", target = o, hand = tostring(hand or "either"), thing = tostring(thing or ""), part = tostring(part or ""), a = tonumber(secs) or 2, b = tonumber(ease) or 0.3 })
 end
 function gabe.walk_to(me, name, speed)
     local e = gabe._entities[name]
@@ -399,6 +408,32 @@ end
 -- to the usual camera).
 function gabe.cut_to(name)
     table.insert(gabe._cmds, { what = "cut_to", target = name or "" })
+end
+-- A character gets into a car (the one named, or the nearest
+-- within so many metres), out of it, or either ("toggle").
+function gabe.drive(me, who, car, how, near)
+    local w = who
+    if w == nil or w == "" then w = me and ('#' .. me.id) or "" end
+    table.insert(gabe._cmds, { what = "drive", target = w, car = tostring(car or ""), how = tostring(how or "toggle"), a = tonumber(near) or 4 })
+end
+-- The game switches mode: first_person, third_person, top_down,
+-- isometric, side_on, side_depth, drive (into car, or the
+-- nearest), walk.
+-- A car mended: as new (pieces fallen off stay off).
+function gabe.repair_car(me, car)
+    local w = car
+    if w == nil or w == "" then w = me and ('#' .. me.id) or "" end
+    table.insert(gabe._cmds, { what = "repair_car", target = w })
+end
+function gabe.switch_mode(me, who, mode, car)
+    local w = who
+    if w == nil or w == "" then w = me and ('#' .. me.id) or "" end
+    table.insert(gabe._cmds, { what = "switch_mode", target = w, how = tostring(mode or ""), car = tostring(car or "") })
+end
+-- The play camera's next change of shot glides over so many
+-- seconds instead of cutting.
+function gabe.camera_glide(secs)
+    table.insert(gabe._cmds, { what = "camera_glide", target = "", a = tonumber(secs) or 1 })
 end
 -- How a fixed camera moves: "still", "pan", "zoom" (pan, tilt
 -- and zoom) or "follow" (holds, then follows).

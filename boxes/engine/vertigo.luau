@@ -1,4 +1,4 @@
--- Gabe Engine's built-in box "Vertigo (dolly zoom)" (crates/gabe-core/src/logic.rs), written by hand like the exported ones (2026-12-12).
+-- Gabe Engine's built-in box "Vertigo (dolly zoom)" (crates/gabe-core/src/logic.rs), exported by tools/engine-export.
 -- Edit freely: GabeLogic reads this file as the box.
 box = {
   id = "vertigo",

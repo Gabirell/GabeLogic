@@ -5,7 +5,7 @@ box = {
   name = "Bring in a prefab",
   category = "Scene",
   role = "action",
-  help = "A copy of one of this project's prefabs (Tools → Save as Prefab), brought into play where a thing is: a bridge that appears when a lever is pulled, a crate dropped in. Whole, with its physics and joints; it runs its own logic. Gone again after so many seconds (0: stays). The copy made: the value box The copy made.",
+  help = "A copy of one of this project's prefabs (Scene Graph → right-click → Make Prefab), brought into play where a thing is: a bridge that appears when a lever is pulled, a crate dropped in. Whole, with its physics and joints; it runs its own logic. Gone again after so many seconds (0: stays). The copy made: the value box The copy made.",
   inputs = {
     { id = "run", label = "", kind = "event", value = "" },
     { id = "prefab", label = "prefab", kind = "text", value = "Rope bridge" },

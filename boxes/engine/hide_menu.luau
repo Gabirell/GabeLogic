@@ -1,4 +1,4 @@
--- Gabe Engine's built-in box "Hide the menu" (crates/gabe-core/src/logic.rs), written by hand 2026-12-15 in the engine-export format.
+-- Gabe Engine's built-in box "Hide the menu" (crates/gabe-core/src/logic.rs), exported by tools/engine-export.
 -- Edit freely: GabeLogic reads this file as the box.
 box = {
   id = "hide_menu",

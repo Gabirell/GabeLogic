@@ -5,7 +5,7 @@ box = {
   name = "Move thing by",
   category = "Scene",
   role = "action",
-  help = "Move another thing by so many metres (a door sliding, a lift).",
+  help = "Move another thing by so many metres (a door sliding, a lift). The player moved this way takes the camera along in the same frame, so a jump does not show: the corridor that returns (walk out of its far end and you are back at its start).",
   inputs = {
     { id = "run", label = "", kind = "event", value = "" },
     { id = "thing", label = "thing", kind = "thing", value = "" },
